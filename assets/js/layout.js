@@ -60,6 +60,15 @@
     }, { passive: true });
   }
 
+  // Redes oficiales del proyecto.
+  const trazo = 'viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const REDES = [
+    ['Instagram', 'https://www.instagram.com/estudiandoando.mx/', `<svg ${trazo}><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>`],
+    ['TikTok', 'https://www.tiktok.com/@estudiandoando.mx/', `<svg ${trazo}><path d="M14 3v12a4.5 4.5 0 1 1-4.5-4.5"/><path d="M14 3c.4 3 2.6 5 5.5 5.2"/></svg>`],
+  ];
+  const redes = () => REDES.map(([nombre, url, icono]) => `<a class="ea-btn ea-btn-ghost ea-btn-sm" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${nombre} de EstudiandoAndo, se abre en otra pestaña">${icono}${nombre}</a>`).join('');
+  document.querySelectorAll('[data-redes]').forEach((el) => { el.innerHTML = redes(); });
+
   const header = document.getElementById('ea-header');
   if (header) {
     header.innerHTML = `
@@ -108,6 +117,7 @@
           <div class="max-w-md">
             <p class="ea-logo mb-3">${logotipo()}</p>
             <p class="ea-muted text-xs leading-relaxed">Proyecto independiente de preparación para el examen de admisión. No está afiliado a ninguna universidad ni a Ceneval. Los reactivos y las guías son material de práctica, no exámenes oficiales; confirma siempre fechas y requisitos en la convocatoria oficial.</p>
+            <div class="flex flex-wrap gap-2 mt-4">${redes()}</div>
           </div>
           <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold ea-muted content-start">
             ${ENLACES.map(([, href, t]) => `<a class="hover:underline" href="${href}">${t}</a>`).join('')}
