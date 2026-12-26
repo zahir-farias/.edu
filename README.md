@@ -20,7 +20,7 @@ Para montar otro proyecto:
 1. Crea un proyecto en <https://supabase.com> (plan Free).
 2. En **SQL Editor**, pega y ejecuta `supabase/schema.sql`.
 3. Copia la URL del proyecto y la clave **anon** en `assets/js/config.js`. Nunca uses la clave `service_role`.
-4. En **Authentication → Sign In / Providers → Email**, desactiva **Confirm email** mientras no tengas un servidor de correo propio (SMTP): el de Supabase solo envía a los miembros de tu equipo y los alumnos no podrían registrarse.
+4. Publica la función `supabase/functions/registro` (con **Verify JWT** desactivado). Da de alta a los alumnos sin correo de confirmación, porque el correo que trae Supabase solo envía a los miembros de tu equipo. Cuando tengas un servidor de correo propio (SMTP), bórrala y el sitio volverá a pedir confirmación.
    En **Authentication → URL Configuration**, pon la dirección de tu sitio como *Site URL*.
 5. Crea tu cuenta en el sitio y hazte administrador con la instrucción que está al inicio de `supabase/schema.sql`.
 

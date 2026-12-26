@@ -118,6 +118,19 @@
     },
     async registrar(datos) {
       validar(datos);
+      // Alta por la función "registro" (sin correo de confirmación). Si el proyecto no la tiene, registro normal.
+      const alta = await cliente.functions.invoke('registro', {
+        body: { email: limpiarCorreo(datos.email), password: datos.password, nombre: datos.nombre.trim(), universidad: datos.universidad || '', carrera: datos.carrera || '' }
+      });
+      if (!alta.error) {
+        await remoto.entrar(datos.email, datos.password);
+        return { confirmarCorreo: false };
+      }
+      const respuesta = alta.error.context;
+      if (!respuesta || respuesta.status !== 404) {
+        const cuerpo = respuesta && respuesta.json ? await respuesta.json().catch(() => null) : null;
+        throw new Error((cuerpo && cuerpo.error) || 'No se pudo crear la cuenta. Intenta más tarde.');
+      }
       const { data, error } = await cliente.auth.signUp({
         email: limpiarCorreo(datos.email), password: datos.password,
         options: { data: { nombre: datos.nombre.trim(), universidad: datos.universidad || '', carrera: datos.carrera || '' } }

@@ -312,6 +312,30 @@ create policy bloqueos_propios on public.bloqueos for all to authenticated using
 drop policy if exists palabras_mod on public.palabras_bloqueadas;
 create policy palabras_mod on public.palabras_bloqueadas for all to authenticated using (public.es_mod()) with check (public.es_mod());
 
+-- ---------- Límite de registros (lo usa la función "registro") ----------
+create table if not exists public.registros_recientes (
+  id bigint generated always as identity primary key,
+  origen text not null,
+  creado timestamptz not null default now()
+);
+alter table public.registros_recientes enable row level security;
+revoke all on public.registros_recientes from anon, authenticated;
+
+-- Hasta 20 altas por hora desde un mismo origen (una escuela comparte red) y 300 en total.
+create or replace function public.permitir_registro(p_origen text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.registros_recientes where creado < now() - interval '1 day';
+  if (select count(*) from public.registros_recientes where origen = p_origen and creado > now() - interval '1 hour') >= 20
+     or (select count(*) from public.registros_recientes where creado > now() - interval '1 hour') >= 300 then
+    return false;
+  end if;
+  insert into public.registros_recientes (origen) values (p_origen);
+  return true;
+end $$;
+revoke execute on function public.permitir_registro(text) from public, anon, authenticated;
+grant execute on function public.permitir_registro(text) to service_role;
+
 -- ---------- Canales iniciales ----------
 insert into public.canales (id, categoria, nombre, tema, tipo, orden) values
   ('anuncios', 'Información', 'anuncios', 'Avisos de la plataforma. Solo moderación publica.', 'anuncios', 1),
