@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "EstudiandoAndo",
+  "short_name": "Estudiando",
+  "description": "Simuladores, guías de estudio, noticias y comunidad para entrar a la universidad en México.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b1f4d",
+  "categories": ["education"],
+  "icons": [
+    { "src": "assets/img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/icono-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Simuladores", "url": "aprendizaje.html" },
+    { "name": "Biblioteca", "url": "biblioteca.html" },
+    { "name": "Comunidad", "url": "comunidad.html" }
+  ]
+}
