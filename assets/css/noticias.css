@@ -36,3 +36,11 @@
 .n-nota.destacada .n-fecha { display: none; }
 .n-nota.destacada a.titulo { font-size: 1.3rem; }
 .n-vacio { padding: 1.5rem; text-align: center; }
+
+/* Recortes pegados en el tablero. */
+.n-lista .n-nota { position: relative; border-radius: .4rem .4rem 1rem .4rem; box-shadow: 0 14px 26px -22px rgba(8, 21, 56, .6); }
+.n-lista .n-nota::before { content: ''; position: absolute; top: -.45rem; left: 2.2rem; width: 3.2rem; height: .9rem; rotate: -4deg; background: color-mix(in srgb, var(--c) 30%, transparent); }
+.n-lista .n-nota:nth-child(3n+2) { rotate: .25deg; }
+.n-lista .n-nota:nth-child(3n) { rotate: -.25deg; }
+.n-lista { row-gap: 1rem; }
+.n-lista .n-nota a.titulo { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; }

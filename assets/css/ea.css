@@ -137,4 +137,92 @@ html.dark .ea-franja::before { background: color-mix(in srgb, var(--c) 62%, #fff
 .ea-portada::after { content: ''; position: absolute; top: 0; right: 1.4rem; width: 1.1rem; height: 2.6rem; background: #ffd84d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
 .ea-op[aria-pressed="true"] .ea-letra { background: repeating-linear-gradient(-38deg, var(--ea-ink) 0 3px, color-mix(in srgb, var(--ea-ink) 82%, var(--ea-paper)) 3px 4px); }
 
+/* ---------- Mascota en movimiento ---------- */
+.ea-bolita:not(.ea-marca-logo) .cuerpo { animation: ea-respira 3.4s ease-in-out infinite; }
+.ea-bolita .ojos { transform-origin: 60px 46px; animation: ea-parpadeo 5.2s linear infinite; }
+.ea-bolita .pupila { transition: transform .12s linear; }
+.ea-saluda .brazo { transform-origin: 96px 48px; animation: ea-saluda 2.6s ease-in-out infinite; }
+.ea-celebra { animation: ea-salta 1.5s var(--ea-ease) infinite; }
+.ea-celebra .chispas { transform-origin: 60px 40px; animation: ea-chispa 1.5s ease-in-out infinite; }
+.ea-celebra .brazo { transform-origin: 95px 40px; animation: ea-festeja .75s ease-in-out infinite alternate; }
+.ea-celebra .brazo-i { transform-origin: 25px 40px; animation: ea-festeja .75s ease-in-out infinite alternate-reverse; }
+.ea-piensa .duda { animation: ea-flota 1.8s ease-in-out infinite alternate; }
+.ea-piensa .pupila { animation: ea-mira 4s ease-in-out infinite; }
+.ea-lee .pupila { animation: ea-renglones 3s ease-in-out infinite; }
+.ea-lee .hoja-mascota { transform-origin: 60px 95px; animation: ea-pasa 4s ease-in-out infinite; }
+.ea-escribe .lapiz, .ea-escribe .mano { transform-origin: 101px 98px; animation: ea-garabato .7s ease-in-out infinite alternate; }
+.ea-anda .pierna { transform-origin: 60px 86px; animation: ea-paso .55s ease-in-out infinite; }
+.ea-anda .pierna + .pierna { animation-direction: reverse; }
+svg.ea-bolita { cursor: pointer; }
+.ea-marca-logo, a svg.ea-bolita { cursor: inherit; }
+.ea-bolita.ea-brinca { animation: ea-brinco .7s var(--ea-ease); transform-origin: 50% 90%; }
+@keyframes ea-respira { 50% { transform: translateY(-2.5px); } }
+@keyframes ea-parpadeo { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes ea-saluda { 0%, 55%, 100% { transform: rotate(0); } 65%, 85% { transform: rotate(-22deg); } 75%, 95% { transform: rotate(10deg); } }
+@keyframes ea-salta { 0%, 45%, 100% { transform: translateY(0) scale(1); } 10% { transform: translateY(0) scale(1.06, .92); } 25% { transform: translateY(-9px) scale(.96, 1.05); } }
+@keyframes ea-chispa { 50% { opacity: .25; transform: scale(1.12); } }
+@keyframes ea-festeja { to { transform: rotate(12deg); } }
+@keyframes ea-flota { to { transform: translateY(-6px) rotate(8deg); } }
+@keyframes ea-mira { 0%, 40%, 100% { transform: translate(0, 0); } 55%, 85% { transform: translate(-6px, 1px); } }
+@keyframes ea-renglones { 0%, 100% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 50% { transform: translate(-4px, 1px); } }
+@keyframes ea-pasa { 0%, 70% { transform: scaleX(1); opacity: 1; } 84% { transform: scaleX(-1); opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes ea-garabato { from { transform: rotate(-9deg); } to { transform: rotate(8deg) translate(2px, -1px); } }
+@keyframes ea-brinco { 15% { transform: scale(1.12, .86); } 45% { transform: translateY(-22px) rotate(-12deg); } 70% { transform: translateY(0) scale(1.08, .92); } 85% { transform: rotate(5deg); } }
+
+/* La mascota pasea sobre el pie de página. */
+.ea-paseo { position: relative; height: 3.4rem; margin-top: 4rem; overflow: hidden; }
+.ea-paseo > span { position: absolute; inset: 0; animation: ea-cruza 36s linear infinite; }
+.ea-paseo .ea-bolita { display: block; width: 3.6rem; height: 3.3rem; margin-top: .25rem; }
+@keyframes ea-cruza { 0%, 100% { transform: translateX(-4rem); } 50% { transform: translateX(100%); } }
+.ea-paseo .ea-bolita { animation: ea-voltea 36s steps(1) infinite; }
+@keyframes ea-voltea { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.en-examen .ea-paseo { display: none; }
+.ea-cargando { text-align: center; padding: 2rem 0; }
+.ea-cargando .ea-bolita { width: 4rem; height: 3.7rem; margin: 0 auto .5rem; display: block; }
+.ea-reaccion { display: flex; align-items: flex-end; gap: .6rem; margin-top: .5rem; }
+.ea-reaccion > span { flex: none; }
+.ea-reaccion .ea-bolita { width: 3rem; height: 2.8rem; display: block; }
+.ea-reaccion p { margin: 0; }
+
+/* ---------- Apuntes virtuales ---------- */
+.ea-ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ea-insignia { position: absolute; top: 0; right: -2px; min-width: 1.05rem; height: 1.05rem; padding: 0 .2rem; border-radius: 999px; background: #ffd84d; color: #0b1f4d; font-size: .65rem; line-height: 1.05rem; text-align: center; }
+.ea-insignia[hidden] { display: none; }
+.ea-cuaderno { margin: 0 0 0 auto; width: min(26rem, 100%); max-width: 100%; height: 100%; max-height: 100%; border: 0; padding: 1.25rem; overflow-y: auto; overscroll-behavior: contain; color: var(--ea-ink); background: var(--ea-bg) radial-gradient(var(--ea-trama) 1px, transparent 1.5px) 0 0 / 18px 18px; box-shadow: -24px 0 50px -30px rgba(8, 21, 56, .7); }
+.ea-cuaderno::backdrop { background: rgba(8, 21, 56, .5); }
+.ea-cuaderno[open] { animation: ea-entra .26s var(--ea-ease); }
+@keyframes ea-entra { from { transform: translateX(2rem); opacity: 0; } }
+.ea-cuaderno-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.ea-cuaderno-cab h2 { font-size: 1.35rem; margin: 0; }
+.ea-cuaderno-aviso { font-size: .75rem; margin: .5rem 0 1rem; }
+.ea-cuaderno-vacio { text-align: center; padding: 2rem 1rem; }
+.ea-cuaderno-vacio[hidden], .ea-deshacer[hidden] { display: none; }
+.ea-deshacer { font-size: .85rem; margin-bottom: .75rem; }
+.ea-deshacer button { font-weight: 700; text-decoration: underline; }
+.ea-fichas { display: grid; gap: 1.1rem; padding: .25rem .1rem 2rem; list-style: none; margin: 0; }
+.ea-ficha { position: relative; rotate: var(--giro, 0deg); background: var(--f); color: #0b1f4d; padding: 1rem .9rem .6rem; border-radius: .3rem .3rem 1.3rem .3rem; box-shadow: 0 14px 24px -18px rgba(8, 21, 56, .8); }
+.ea-ficha::before { content: ''; position: absolute; top: -.5rem; left: 50%; width: 3.6rem; height: 1rem; translate: -50% 0; rotate: -3deg; background: rgba(11, 31, 77, .16); }
+.ea-ficha-amarillo { --f: #ffef9c; }
+.ea-ficha-azul { --f: #cfe0ff; }
+.ea-ficha-rosa { --f: #ffd6e4; }
+.ea-ficha-verde { --f: #d3f2d0; }
+.ea-ficha textarea { display: block; width: 100%; border: 0; background: repeating-linear-gradient(transparent 0 1.45rem, rgba(11, 31, 77, .12) 1.45rem calc(1.45rem + 1px)); background-attachment: local; color: inherit; font-size: 16px; line-height: calc(1.45rem + 1px); padding: 0; resize: vertical; box-shadow: none; }
+.ea-ficha textarea:focus { outline: 2px solid rgba(11, 31, 77, .5); outline-offset: 4px; box-shadow: none; }
+.ea-ficha textarea::placeholder { color: rgba(11, 31, 77, .55); }
+.ea-origen { display: inline-block; margin-top: .5rem; font-size: .72rem; font-weight: 700; color: #0b1f4d; }
+a.ea-origen { text-decoration: underline; }
+.ea-ficha-pie { display: flex; justify-content: space-between; align-items: center; margin-top: .4rem; }
+.ea-colores { display: flex; gap: .35rem; }
+.ea-colores button { width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--f); border: 1px solid rgba(11, 31, 77, .35); }
+.ea-colores button[aria-pressed="true"] { border: 2px solid #0b1f4d; }
+.ea-borrar { font-size: .75rem; font-weight: 700; padding: .25rem .4rem; }
+.ea-anotar { display: inline-flex; flex: none; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 700; padding: .25rem .6rem; border-radius: .25rem .25rem .7rem .25rem; background: #ffef9c; color: #0b1f4d; }
+.ea-anotar .ea-ico { width: 15px; height: 15px; }
+.ea-anotar:active { transform: scale(.97); }
+.ea-repaso { display: grid; gap: 1.25rem .9rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); list-style: none; padding: 0; margin: 0; }
+.ea-repaso .ea-post { padding: 1.1rem 1rem; }
+.ea-repaso .ea-manuscrita { font-size: .85rem; margin: 0 0 .25rem; }
+.ea-repaso a { display: inline-block; margin-top: .5rem; font-weight: 700; text-decoration: underline; }
+@media print { .ea-paseo, .ea-cuaderno { display: none !important; } }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

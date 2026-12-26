@@ -91,6 +91,7 @@
           ${esNueva(n) ? '<span class="ea-chip" style="color:var(--ea-accent)">Nueva</span>' : ''}
           <span class="ea-muted">${esc(n.fuente)} · ${esc(hace(n.fecha))}</span>
           <button type="button" data-guardar="${esc(n.url)}" aria-pressed="${guardada}">${guardada ? 'Quitar' : 'Guardar'}</button>
+          <button type="button" data-anotar="${esc(n.url)}">Anotar</button>
         </div>
       </div>
     </li>`;
@@ -113,7 +114,7 @@
       return;
     }
     if (estado === 'cargando' && !datos && pestana !== 'guardadas') {
-      caja.innerHTML = '<p class="text-center ea-muted py-8">Buscando noticias recientes…</p>';
+      caja.innerHTML = '<div class="ea-cargando">' + (EA.mascota ? EA.mascota('anda') : '') + '<p class="ea-muted">Buscando noticias recientes…</p></div>';
       return;
     }
 
@@ -185,7 +186,12 @@
     const c = e.target.closest('[data-c]');
     const p = e.target.closest('[data-p]');
     const g = e.target.closest('[data-guardar]');
-    if (c) {
+    const an = e.target.closest('[data-anotar]');
+    if (an) {
+      const nota = todas().find((n) => n.url === an.dataset.anotar);
+      const uni = nota && EA.universidad(nota.uni);
+      if (nota) EA.apuntes?.nueva({ texto: nota.titulo + '\n\nFecha importante: ', color: 'rosa', etiqueta: 'Noticia · ' + (uni ? uni.sigla : ''), enlace: 'noticias.html' });
+    } else if (c) {
       categoria = c.dataset.c;
       pinta();
       $('filtros').querySelector('[data-c="' + categoria + '"]')?.focus();

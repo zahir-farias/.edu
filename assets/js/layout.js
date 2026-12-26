@@ -22,24 +22,52 @@
     const brazos = {
       anda: '<path d="M23 60 9 72"/><path d="M97 56l14-10"/>',
       saluda: '<path d="M23 60 10 72"/><path class="brazo" d="M96 48l15-20"/>',
-      celebra: '<path d="M25 40 10 22"/><path d="M95 40l15-18"/>',
+      celebra: '<path class="brazo-i" d="M25 40 10 22"/><path class="brazo" d="M95 40l15-18"/>',
+      escribe: '<path d="M23 60 10 70"/><path class="mano" d="M97 58l10 14"/>',
       piensa: '<path d="M23 60 11 74"/><path d="M98 62l8 12-22 2"/>',
       lee: ''
     }[pose] || '';
-    const mira = pose === 'piensa' ? [3, -5] : pose === 'lee' ? [0, 5] : [2, 1];
-    const ojos = [50, 72].map((x) => `<ellipse cx="${x}" cy="46" rx="9" ry="11" fill="var(--ea-paper)"/><circle cx="${x + mira[0]}" cy="${46 + mira[1]}" r="4.5" fill="currentColor"/>`).join('');
+    const mira = pose === 'piensa' ? [3, -5] : pose === 'lee' ? [0, 5] : pose === 'escribe' ? [4, 4] : [2, 1];
+    const ojos = [50, 72].map((x) => `<ellipse cx="${x}" cy="46" rx="9" ry="11" fill="var(--ea-paper)"/><circle class="pupila" cx="${x + mira[0]}" cy="${46 + mira[1]}" r="4.5" fill="currentColor"/>`).join('');
     const boca = pose === 'celebra'
       ? '<path d="M50 62h24c0 9-5 15-12 15s-12-6-12-15z" fill="var(--ea-paper)"/>'
       : `<path d="${pose === 'piensa' ? 'M54 69h14' : 'M52 65q10 9 21-1'}" stroke="var(--ea-paper)" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
     const extra = pose === 'lee'
-      ? '<path d="M24 72l36 10 36-10v24l-36 10-36-10z" fill="#ffd84d" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M60 82v24" stroke="#0b1f4d" stroke-width="3"/>'
-      : pose === 'piensa' ? '<path d="M103 12c2-9 16-8 15 1-1 6-7 6-7 12" stroke="#f5b800" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="111" cy="35" r="3.5" fill="#f5b800"/>'
-      : pose === 'celebra' ? '<path d="M4 46l9 4M116 46l-9 4M60 2v8M31 5l4 8M89 5l-4 8" stroke="#f5b800" stroke-width="5" stroke-linecap="round"/>' : '';
-    return `<svg class="ea-bolita ea-${marca ? 'marca-logo' : pose}" viewBox="${marca ? '14 8 92 100' : '0 0 122 112'}" aria-hidden="true" focusable="false"><g ${t}>${piernas}${brazos}</g><circle cx="60" cy="52" r="40" fill="currentColor"/><path d="M29 41l18-18M27 55l12-11M82 82l11-14" stroke="var(--ea-paper)" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>${ojos}${boca}${extra}</svg>`;
+      ? '<path d="M24 72l36 10 36-10v24l-36 10-36-10z" fill="#ffd84d" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M60 82v24" stroke="#0b1f4d" stroke-width="3"/><path class="hoja-mascota" d="M60 83l30-8v22l-30 9z" fill="#fff3b0" stroke="#0b1f4d" stroke-width="2" stroke-linejoin="round"/>'
+      : pose === 'piensa' ? '<g class="duda"><path d="M103 12c2-9 16-8 15 1-1 6-7 6-7 12" stroke="#f5b800" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="111" cy="35" r="3.5" fill="#f5b800"/></g>'
+      : pose === 'escribe' ? '<g class="lapiz"><path d="M101 92l16-34 9 4-16 34-10 7z" fill="#ffd84d" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M100 103l1-11 9 4z" fill="currentColor"/></g>'
+      : pose === 'celebra' ? '<path class="chispas" d="M4 46l9 4M116 46l-9 4M60 2v8M31 5l4 8M89 5l-4 8" stroke="#f5b800" stroke-width="5" stroke-linecap="round"/>' : '';
+    return `<svg class="ea-bolita ea-${marca ? 'marca-logo' : pose}" viewBox="${marca ? '14 8 92 100' : '0 0 122 112'}" aria-hidden="true" focusable="false"><g ${t}>${piernas}</g><g class="cuerpo"><g ${t}>${brazos}</g><circle cx="60" cy="52" r="40" fill="currentColor"/><path d="M29 41l18-18M27 55l12-11M82 82l11-14" stroke="var(--ea-paper)" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/><g class="ojos">${ojos}</g>${boca}${extra}</g></svg>`;
   }
   window.EA = window.EA || {};
   window.EA.mascota = mascota;
   document.querySelectorAll('[data-mascota]').forEach((el) => { el.innerHTML = mascota(el.dataset.mascota); });
+
+  // La mascota brinca al tocarla.
+  document.addEventListener('click', (e) => {
+    const m = e.target.closest('svg.ea-bolita');
+    if (!m || m.closest('a, button, label, .l3-escena')) return;
+    m.classList.remove('ea-brinca');
+    void m.getBoundingClientRect();
+    m.classList.add('ea-brinca');
+  });
+  // Sigue el puntero con los ojos (solo con ratón y sin «reducir movimiento»).
+  if (window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    let cuadro = 0;
+    document.addEventListener('pointermove', (e) => {
+      if (cuadro) return;
+      cuadro = requestAnimationFrame(() => {
+        cuadro = 0;
+        document.querySelectorAll('.ea-mira svg.ea-bolita').forEach((m) => {
+          const r = m.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return;
+          const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+          const d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / 160);
+          m.querySelectorAll('.pupila').forEach((p) => { p.style.transform = `translate(${(dx / d) * 4 * f - 2}px, ${(dy / d) * 4 * f - 1}px)`; });
+        });
+      });
+    }, { passive: true });
+  }
 
   const header = document.getElementById('ea-header');
   if (header) {
@@ -56,6 +84,9 @@
             </div>
           </div>
           <div class="flex items-center gap-2 md:gap-3">
+            <button type="button" id="ea-notas" class="relative w-9 h-9 rounded-full grid place-items-center hover:bg-black/5 dark:hover:bg-white/10" aria-label="Mis apuntes" title="Mis apuntes">
+              <svg class="ea-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v11l-6 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 21v-5a1 1 0 0 1 1-1h5M8 8h8M8 12h5"/></svg><b class="ea-insignia" hidden></b>
+            </button>
             <button type="button" id="ea-tema" class="w-9 h-9 rounded-full grid place-items-center hover:bg-black/5 dark:hover:bg-white/10" aria-label="Cambiar entre tema claro y oscuro">
               <span class="material-symbols-outlined dark:!hidden text-[20px]">dark_mode</span>
               <span class="material-symbols-outlined !hidden dark:!inline-block text-[20px]">light_mode</span>
@@ -83,7 +114,8 @@
   const pie = document.getElementById('ea-footer');
   if (pie) {
     pie.innerHTML = `
-      <footer class="border-t border-black/10 dark:border-white/10 mt-20 pt-10 pb-28 md:pb-10 px-6">
+      ${pagina === 'comunidad' ? '' : '<div class="ea-paseo" aria-hidden="true"><span>' + mascota('anda') + '</span></div>'}
+      <footer class="border-t border-black/10 dark:border-white/10 pt-10 pb-28 md:pb-10 px-6">
         <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-6 justify-between text-sm">
           <div class="max-w-md">
             <p class="font-bold mb-2">EstudiandoAndo</p>

@@ -34,7 +34,7 @@
         <button type="button" class="ea-ovalo" data-ejemplo="7" aria-pressed="false"><i></i>7</button>
         <button type="button" class="ea-ovalo" data-ejemplo="9" aria-pressed="false"><i></i>9</button>
       </div>
-      <p id="ejemplo-respuesta" class="text-sm ea-muted mt-3" role="status">Rellena un óvalo, como en el examen.</p>
+      <div class="ea-reaccion"><span id="ejemplo-mascota" class="ea-mira" data-mascota="piensa"></span><p id="ejemplo-respuesta" class="text-sm ea-muted mt-3" role="status">Rellena un óvalo, como en el examen.</p></div>
     </article>
     <aside class="ea-nota ea-post" style="--giro:2deg">
       <p class="ea-manuscrita">El día del examen</p>
@@ -65,7 +65,7 @@
     <article class="ea-card p-6 md:p-8 flex flex-col gap-3">
       <div class="ea-vineta" aria-hidden="true"><i class="ea-lomo" style="--c:#2563eb;--h:4.6rem"></i><i class="ea-lomo" style="--c:#7f1d1d;--h:5.4rem"></i><i class="ea-lomo" style="--c:#c2410c;--h:4rem"></i><i class="ea-lomo" style="--c:#0c4a6e;--h:5rem"></i><span data-mascota="lee" class="ea-vineta-bola"></span></div>
       <h3 class="ea-serif text-3xl font-semibold leading-tight">Tu guía, en línea o en PDF</h3>
-      <p class="text-sm ea-muted leading-relaxed grow">Estructura del examen, temario, plan de estudio, teoría por materia y práctica con respuestas. Material propio, hecho para no buscar guía por guía.</p>
+      <p class="text-sm ea-muted leading-relaxed grow">Estructura del examen, temario, plan de estudio y la teoría de cada tema, en un libro que se hojea. Material propio, hecho para no buscar guía por guía.</p>
       <a class="ea-btn ea-btn-ghost self-start" href="biblioteca.html">Abrir la biblioteca</a>
     </article>
     <article class="ea-card p-6 md:p-8 flex flex-col gap-3">
@@ -83,7 +83,7 @@
   </section>
 
   <section class="max-w-5xl mx-auto px-4">
-    <div class="ea-sobre-marino rounded-[2.5rem] bg-black dark:bg-neutral-900 text-white text-center px-6 py-14 md:py-20">
+    <div class="ea-mira ea-sobre-marino rounded-[2.5rem] bg-black dark:bg-neutral-900 text-white text-center px-6 py-14 md:py-20">
       <div data-mascota="anda"></div>
       <h2 class="ea-serif text-4xl md:text-6xl font-medium leading-tight mb-5">Preparación para todos,<br>siempre <span class="text-handwritten italic text-3xl md:text-5xl">gratuita</span>.</h2>
       <p class="opacity-75 max-w-2xl mx-auto mb-8">Creemos que entrar a la universidad no debería depender de poder pagar un curso. Crea tu perfil para guardar tu avance y saber qué repasar.</p>
@@ -97,6 +97,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/layout.js"></script>
+<script src="assets/js/apuntes.js"></script>
 <script src="assets/js/inicio.js"></script>
 </body>
 </html>

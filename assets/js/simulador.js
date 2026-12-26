@@ -208,7 +208,7 @@
         <div class="${it.lec ? 'grid lg:grid-cols-2 gap-4 items-start' : 'max-w-3xl mx-auto'}">
           ${it.lec ? `<article class="ea-card p-5 lg:sticky lg:top-52 lg:max-h-[65vh] overflow-y-auto"><p class="text-xs font-bold ea-muted uppercase tracking-widest mb-2">Lee el texto</p><h2 class="ea-serif text-2xl font-semibold mb-3">${esc(it.lec.titulo)}</h2><div class="ea-lectura">${esc(it.lec.texto)}</div></article>` : ''}
           <section class="ea-card p-5" aria-live="polite">
-            <p class="text-xs font-bold ea-muted uppercase tracking-widest mb-3">${esc(sec.nombre)} · Reactivo ${i + 1} de ${n}</p>
+            <div class="flex items-start justify-between gap-3 mb-3"><p class="text-xs font-bold ea-muted uppercase tracking-widest">${esc(sec.nombre)} · Reactivo ${i + 1} de ${n}</p><button type="button" class="ea-anotar" data-accion="anotar">${EA.iconoNota || ''}Anotar duda</button></div>
             <div class="ea-enunciado font-medium mb-3">${it.q}</div>
             ${it.fig ? `<div class="mb-4">${it.fig}</div>` : ''}
             <div class="space-y-2">${opciones(it, i, false)}</div>
@@ -239,6 +239,59 @@
     guardarCurso();
     pantallaExamen();
     arriba();
+  }
+
+  // ---------- Apuntes: de la pregunta a la guía ----------
+  const TEMAS = { lectura: 'Comprensión lectora', redaccion: 'Redacción y gramática', vocabulario: 'Vocabulario y analogías', razonamiento: 'Razonamiento', blandas: 'Habilidades y decisiones', abstracto: 'Razonamiento abstracto', aritmetica: 'Aritmética', algebra: 'Álgebra', geometria: 'Geometría', trigonometria: 'Trigonometría', analitica: 'Geometría analítica', calculo: 'Cálculo', probabilidad: 'Probabilidad y estadística', financieras: 'Matemáticas financieras', fisica: 'Física', quimica: 'Química', biologia: 'Biología', salud: 'Salud', historia_mx: 'Historia de México', historia_un: 'Historia universal', geografia: 'Geografía', civica: 'Formación cívica', economia: 'Economía', derecho: 'Derecho', administracion: 'Administración', psicologia: 'Psicología', filosofia: 'Filosofía', literatura: 'Literatura', arte: 'Arte', ingles: 'Inglés' };
+  function temaDe(it) {
+    const m = it.materia === 'espanol' ? 'redaccion' : it.materia === 'lectura_en' ? 'ingles' : it.materia;
+    if (TEMAS[m]) return m;
+    // El banco de la UV no separa materias: se usa el nombre de la sección.
+    const s = st.secciones[it.sec].nombre.toLowerCase();
+    return /ingl/.test(s) ? 'ingles' : /lectora/.test(s) ? 'lectura' : /redacci/.test(s) ? 'redaccion' : /matem/.test(s) ? 'algebra' : null;
+  }
+  const guia = (m) => 'libro.html?u=' + u.id + (m ? '#' + m : '');
+
+  function porRepasar() {
+    const g = {};
+    st.exam.items.forEach((it, i) => {
+      const m = temaDe(it);
+      if (!m || st.secciones[it.sec].diagnostico) return;
+      g[m] = g[m] || { m, ok: 0, total: 0 };
+      g[m].total++;
+      if (st.resp[i] === it.c) g[m].ok++;
+    });
+    return Object.values(g).filter((x) => x.ok / x.total < 0.7).sort((a, b) => a.ok / a.total - b.ok / b.total).slice(0, 6);
+  }
+
+  function repaso() {
+    const temas = porRepasar();
+    if (!temas.length) return '';
+    return `<div class="mb-8"><div class="flex flex-wrap items-center gap-2 mb-4"><h2 class="font-bold mr-auto">Qué repasar</h2>
+        <button type="button" class="ea-btn ea-btn-ghost ea-btn-sm" data-accion="guardar-repaso">${EA.iconoNota || ''}Guardar en mis apuntes</button></div>
+      <ul class="ea-repaso">${temas.map((x, k) => `<li class="ea-post ea-nota" style="--giro:${[-1.2, 0.8, -0.5, 1.1][k % 4]}deg"><p class="ea-manuscrita">${TEMAS[x.m]}</p><p>${x.ok} de ${x.total} aciertos</p><a href="${guia(x.m)}">Estudiar este tema</a></li>`).join('')}</ul></div>`;
+  }
+
+  function anotarDuda() {
+    const it = st.exam.items[st.i];
+    const m = temaDe(it);
+    EA.apuntes?.nueva({
+      texto: plano(it.q).slice(0, 240) + '\n\nMi duda: ',
+      color: 'azul',
+      etiqueta: 'Duda · ' + u.sigla + (m ? ' · ' + TEMAS[m] : ''),
+      enlace: guia(m)
+    });
+  }
+
+  function guardarRepaso(boton) {
+    EA.apuntes?.guardar({
+      texto: 'Repasar (' + u.sigla + '):\n' + porRepasar().map((x) => '• ' + TEMAS[x.m] + ' — ' + x.ok + '/' + x.total).join('\n'),
+      color: 'verde',
+      etiqueta: 'Resultado del simulacro ' + u.sigla,
+      enlace: guia()
+    });
+    boton.disabled = true;
+    boton.textContent = 'Guardado en tus apuntes';
   }
 
   // ---------- Resultados ----------
@@ -315,6 +368,7 @@
           <h2 class="font-bold mb-3">Por sección</h2>
           ${r.porSec.map((s) => { const p = s.total ? Math.round((s.ok / s.total) * 100) : 0; return `<div class="mb-3"><p class="flex justify-between text-sm mb-1"><span>${esc(s.nombre)}${s.diagnostico ? ' <span class="ea-chip">no suma</span>' : ''}</span><b>${s.ok}/${s.total}</b></p><div class="ea-barra"><i style="width:${p}%;background:${color(p)}"></i></div></div>`; }).join('')}
         </div>
+        ${repaso()}
         <div class="flex flex-wrap items-center gap-2 mb-3">
           <h2 class="font-bold mr-auto">Revisión</h2>
           ${[['todas', 'Todas'], ['errores', 'Errores'], ['blanco', 'Sin contestar'], ['marcadas', 'Marcadas']].map(([k, t]) => `<button class="ea-btn ea-btn-sm ${st.filtro === k ? '' : 'ea-btn-ghost'}" data-accion="filtro" data-f="${k}">${t}</button>`).join('')}
@@ -366,13 +420,15 @@
     else if (a === 'nav') { st.navAbierto = !st.navAbierto; pantallaExamen(); }
     else if (a === 'marcar') { st.marc[st.i] = !st.marc[st.i]; guardarCurso(); const y = window.scrollY; pantallaExamen(); window.scrollTo(0, y); }
     else if (a === 'terminar') terminar(false);
+    else if (a === 'anotar') anotarDuda();
+    else if (a === 'guardar-repaso') guardarRepaso(b);
     else if (a === 'otra') { conf = { v: st.v, modo: st.modo, alcance: st.alcance, diag: !!st.diag }; empezar(b); }
     else if (a === 'inicio') { pantallaInicio(); arriba(); }
     else if (a === 'filtro') { st.filtro = b.dataset.f; const y = window.scrollY; const g = document.getElementById('guardado').innerHTML; pantallaResultados(); document.getElementById('guardado').innerHTML = g; window.scrollTo(0, y); }
   });
 
   document.addEventListener('keydown', (ev) => {
-    if (!st || st.terminado || !document.body.classList.contains('en-examen') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (!st || st.terminado || !document.body.classList.contains('en-examen') || ev.ctrlKey || ev.metaKey || ev.altKey || document.querySelector('dialog[open]')) return;
     const k = ev.key.toLowerCase();
     const letra = 'abcde'.indexOf(k);
     const num = '12345'.indexOf(k);

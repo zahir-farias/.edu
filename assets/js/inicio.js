@@ -12,6 +12,12 @@
   const aviso = document.getElementById('ejemplo-respuesta');
   document.querySelectorAll('[data-ejemplo]').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('[data-ejemplo]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    aviso.textContent = b.dataset.ejemplo === '5' ? '¡Correcto! 3x = 15, así que x = 5.' : 'Casi. Resta 6 a los dos lados y divide entre 3.';
+    const bien = b.dataset.ejemplo === '5';
+    aviso.textContent = bien ? '¡Correcto! 3x = 15, así que x = 5.' : 'Casi. Resta 6 a los dos lados y divide entre 3.';
+    const cara = document.getElementById('ejemplo-mascota');
+    if (cara && EA.mascota) {
+      cara.innerHTML = EA.mascota(bien ? 'celebra' : 'lee');
+      if (bien) cara.firstElementChild.classList.add('ea-brinca');
+    }
   }));
 })();

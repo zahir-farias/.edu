@@ -78,6 +78,7 @@
     async eliminar() {
       store.set('ea_usuarios', usuarios().filter((x) => x.id !== usuario.id));
       store.set('ea_intentos', store.get('ea_intentos', []).filter((x) => x.user !== usuario.id));
+      store.remove('ea_notas:' + usuario.id);
       await local.salir();
     },
     async guardar() {},
@@ -193,6 +194,7 @@
       const { error } = await cliente.rpc('eliminar_mi_cuenta');
       fallo(error);
       store.set('ea_intentos', store.get('ea_intentos', []).filter((x) => x.user !== usuario.id));
+      store.remove('ea_notas:' + usuario.id);
       await cliente.auth.signOut({ scope: 'local' });
       usuario = null;
     },
