@@ -28,14 +28,34 @@
   let cargaNum = 0;
   let usuarioId;
   const escribiendo = new Map();
+  const tarjetas = new Map(); // id → lo que cada quien muestra de su perfil
 
   const esMod = () => ['moderador', 'admin'].includes(db.usuario()?.rol);
+  const esAdmin = () => db.usuario()?.rol === 'admin';
+  const puedePublicar = (c) => (c.tipo === 'eventos' ? esAdmin() : c.tipo !== 'anuncios' || esMod());
   const leidos = () => EA.store.get(LEIDOS, {});
   const canal = () => canales.find((c) => c.id === actual);
   const $ = (sel) => app.querySelector(sel);
 
   const color = (id) => 'hsl(' + (EA.hash(String(id)) % 360) + ' 55% 42%)';
-  const avatar = (id, nombre) => `<span class="avatar" style="background:${color(id)}" aria-hidden="true">${esc(Array.from(nombre || '?')[0].toUpperCase())}</span>`;
+  const inicial = (id, nombre) => `<span class="avatar" style="background:${color(id)}" aria-hidden="true">${esc(Array.from(nombre || '?')[0].toUpperCase())}</span>`;
+  const tarjetaDe = (id) => (id === db.usuario()?.id ? db.usuario() : tarjetas.get(id));
+  const avatar = (id, nombre, tam) => (tarjetaDe(id) ? EA.perfil.avatar(tarjetaDe(id), { tam: tam || '2.2rem' }) : inicial(id, nombre));
+  const icono = (c) => (c.tipo === 'eventos' ? '<svg class="ico-evento" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5 1-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-1z"/></svg>' : `<span class="material-symbols-outlined">${c.tipo === 'anuncios' ? 'campaign' : 'tag'}</span>`);
+
+  /* Trae las tarjetas que falten; devuelve true si llegó alguna. */
+  async function pedirTarjetas(ids) {
+    const faltan = Array.from(new Set(ids)).filter((id) => id && id !== db.usuario()?.id && !tarjetas.has(id)).slice(0, 100);
+    if (!faltan.length) return false;
+    try {
+      const lista = await datos.tarjetas(faltan);
+      lista.forEach((t) => tarjetas.set(t.id, t));
+      return lista.length > 0;
+    } catch (e) {
+      console.warn(e);
+      return false;
+    }
+  }
   const rolChip = (rol) => (rol && rol !== 'alumno' ? `<span class="ea-chip rol">${rol === 'admin' ? 'Admin' : 'Mod'}</span>` : '');
 
   // Formato ligero sobre texto ya escapado: `código`, **negritas**, *cursivas*, enlaces y menciones.
@@ -75,6 +95,7 @@
             <button type="button" class="icono" data-accion="miembros" aria-label="Ver quién está conectado"><span class="material-symbols-outlined">group</span></button>
           </header>
           <p id="modo" class="modo" hidden></p>
+          <section id="eventos" class="eventos" aria-label="Eventos" hidden></section>
           <div id="hilo" class="hilo" tabindex="0" aria-live="polite"></div>
           <div class="pie">
             <p id="tecleando" class="tecleando ea-muted"></p>
@@ -107,7 +128,7 @@
     });
     $('#canales').innerHTML = grupos.map(([nombre, lista]) => `<details open><summary>${esc(nombre)}</summary>${lista.map((c) => {
       const nuevo = c.id !== actual && ultimos[c.id] > (leido[c.id] || 0);
-      return `<button type="button" class="canal ${c.id === actual ? 'activo' : ''} ${nuevo ? 'nuevo' : ''}" data-canal="${esc(c.id)}"${c.id === actual ? ' aria-current="true"' : ''}><span class="material-symbols-outlined">${c.tipo === 'anuncios' ? 'campaign' : 'tag'}</span><span class="truncate">${esc(c.nombre)}</span>${nuevo ? '<span class="punto" aria-label="mensajes nuevos"></span>' : ''}</button>`;
+      return `<button type="button" class="canal ${c.id === actual ? 'activo' : ''} ${nuevo ? 'nuevo' : ''}" data-canal="${esc(c.id)}"${c.id === actual ? ' aria-current="true"' : ''}>${icono(c)}<span class="truncate">${esc(c.nombre)}</span>${nuevo ? '<span class="punto" aria-label="mensajes nuevos"></span>' : ''}</button>`;
     }).join('')}</details>`).join('');
     const u = db.usuario();
     $('#yo').innerHTML = `<a href="cuenta.html" class="yo">${avatar(u.id, u.nombre)}<span class="truncate"><b>${esc(u.nombre)}</b><small class="ea-muted">${esc(u.rol)}</small></span></a>`;
@@ -116,7 +137,7 @@
   function pintaMiembros() {
     const orden = { admin: 0, moderador: 1, alumno: 2 };
     const lista = conectados.slice().sort((a, b) => (orden[a.rol] - orden[b.rol]) || a.nombre.localeCompare(b.nombre));
-    $('#miembros').innerHTML = `<p class="titulo">Conectados · ${lista.length}</p><ul>${lista.map((m) => `<li><button type="button" data-persona="${esc(m.id)}" data-nombre="${esc(m.nombre)}">${avatar(m.id, m.nombre)}<span class="truncate">${esc(m.nombre)}</span>${rolChip(m.rol)}</button></li>`).join('')}</ul>`;
+    $('#miembros').innerHTML = `<p class="titulo">Conectados · ${lista.length}</p><ul>${lista.map((m) => `<li><button type="button" data-persona="${esc(m.id)}" data-nombre="${esc(m.nombre)}">${avatar(m.id, m.nombre, '1.75rem')}<span class="truncate">${esc(m.nombre)}</span>${rolChip(m.rol)}</button></li>`).join('')}</ul>`;
   }
 
   // ---------- Mensajes ----------
@@ -201,6 +222,11 @@
       pintaHilo(alFinal);
       marcarLeido();
       pintaCanales();
+      if (await pedirTarjetas(mensajes.map((m) => m.user_id))) {
+        if (num !== cargaNum || id !== actual) return;
+        pintaHilo();
+      }
+      if (canal().tipo === 'eventos') await pintaEventos();
     } catch (e) {
       error(e);
     }
@@ -220,13 +246,19 @@
     respondiendo = editando = null;
     escribiendo.clear();
     const c = canal();
-    const puede = c.tipo !== 'anuncios' || esMod();
+    const puede = puedePublicar(c);
+    // Las tarjetas se vuelven a pedir al cambiar de canal, por si alguien cambió su perfil.
+    tarjetas.clear();
+    $('#eventos').hidden = c.tipo !== 'eventos';
+    $('#eventos').innerHTML = '';
+    pintaMiembros();
+    pedirTarjetas(conectados.map((x) => x.id)).then((hay) => { if (hay) pintaMiembros(); });
     $('#nombre-canal').textContent = '# ' + c.nombre;
     $('#tema').textContent = c.tema;
     const t = $('#texto');
     t.value = '';
     t.disabled = !puede;
-    t.placeholder = puede ? 'Enviar mensaje a #' + c.nombre : 'Solo moderación publica en este canal';
+    t.placeholder = puede ? 'Enviar mensaje a #' + c.nombre : c.tipo === 'eventos' ? 'Solo administradores publican aquí' : 'Solo moderación publica en este canal';
     $('.enviar').disabled = !puede;
     $('#tecleando').textContent = '';
     contexto();
@@ -260,12 +292,102 @@
   }
   const cerrarBtn = '<button class="ea-btn ea-btn-ghost ea-btn-sm" value="cerrar" formnovalidate>Cancelar</button>';
 
+  // ---------- Eventos ----------
+  const CONDICIONES = { libre: 'Solo pide tu premio.', simulacro: 'Completa un simulacro de al menos 20 reactivos durante el evento.', mensaje: 'Escribe un mensaje en la comunidad durante el evento.' };
+
+  function restante(fin) {
+    const horas = Math.ceil((Date.parse(fin) - Date.now()) / 36e5);
+    return horas > 48 ? `Quedan ${Math.floor(horas / 24)} días` : horas > 1 ? `Quedan ${horas} horas` : 'Termina en menos de una hora';
+  }
+
+  function eventoHtml(e, mios) {
+    const o = EA.perfil.OBJETOS[e.objeto_id];
+    if (!o) return '';
+    const abierto = Date.parse(e.termina) > Date.now();
+    const mio = mios.includes(e.objeto_id);
+    const muestra = Object.assign({}, db.usuario(), o.tipo === 'marco' ? { marco: e.objeto_id } : { accesorio: e.objeto_id });
+    return `<article class="evento ${abierto ? '' : 'pasado'}">
+      ${EA.perfil.avatar(muestra, { tam: '4rem' })}
+      <div class="min-w-0 grow">
+        <h2>${esc(e.titulo)}</h2>
+        ${e.descripcion ? `<p>${esc(e.descripcion)}</p>` : ''}
+        <p class="ea-muted">Premio: <b>${esc(o.nombre)}</b>. ${CONDICIONES[e.condicion] || ''}</p>
+        <p class="ea-muted">${abierto ? restante(e.termina) : 'Terminó el ' + esc(dia(e.termina))}</p>
+        <div class="botones">
+          ${mio ? '<span class="ea-chip">Ya lo tienes</span> <a class="ea-btn ea-btn-ghost ea-btn-sm" href="cuenta.html">Usarlo en mi perfil</a>' : abierto ? `<button type="button" class="ea-btn ea-btn-sm" data-accion="reclamar" data-evento="${e.id}">Conseguir</button>` : ''}
+          ${abierto && esAdmin() ? `<button type="button" class="ea-btn ea-btn-ghost ea-btn-sm" data-accion="cerrar-evento" data-evento="${e.id}">Cerrar evento</button>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  async function pintaEventos() {
+    const id = actual;
+    const panel = $('#eventos');
+    try {
+      const r = await datos.eventos();
+      if (id !== actual) return;
+      const abiertos = r.lista.filter((e) => Date.parse(e.termina) > Date.now());
+      const pasados = r.lista.filter((e) => !abiertos.includes(e));
+      // El panel le quita alto a la conversación: si estaba al final, ahí debe seguir.
+      const hilo = $('#hilo');
+      const abajo = hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 80;
+      panel.innerHTML = `
+        ${esAdmin() ? '<p><button type="button" class="ea-btn ea-btn-sm" data-accion="nuevo-evento">Crear evento</button></p>' : ''}
+        ${abiertos.length ? abiertos.map((e) => eventoHtml(e, r.mios)).join('') : `<p class="ea-muted">${datos.prueba ? 'Los eventos funcionan con la base de datos en la nube.' : 'No hay eventos abiertos por ahora. Aquí aparecerán.'}</p>`}
+        ${pasados.length ? `<details><summary>Eventos anteriores (${pasados.length})</summary>${pasados.map((e) => eventoHtml(e, r.mios)).join('')}</details>` : ''}`;
+      if (abajo) hilo.scrollTop = hilo.scrollHeight;
+    } catch (e) {
+      error(e);
+    }
+  }
+
+  function nuevoEvento() {
+    const premios = Object.entries(EA.perfil.OBJETOS).map(([id, o]) => `<option value="${id}">${esc(o.nombre)}</option>`).join('');
+    dialogo(`<h2>Crear evento</h2>
+      <label>Título<input name="titulo" class="ea-input" minlength="3" maxlength="60" required></label>
+      <label>Descripción<textarea name="descripcion" class="ea-input" maxlength="300" rows="2"></textarea></label>
+      <label>Premio<select name="objeto" class="ea-input">${premios}</select></label>
+      <label>Cómo se consigue<select name="condicion" class="ea-input"><option value="libre">Libre: basta con pedirlo</option><option value="simulacro">Completando un simulacro</option><option value="mensaje">Escribiendo en la comunidad</option></select></label>
+      <label>Duración en días<input name="dias" type="number" class="ea-input" min="1" max="60" value="7" required></label>
+      <div class="botones"><button class="ea-btn ea-btn-sm" value="si">Publicar evento</button>${cerrarBtn}</div>`, async (v, form) => {
+      const e = Object.fromEntries(form);
+      await datos.crearEvento(Object.assign(e, { dias: Number(e.dias) }));
+      await recargar(true);
+    });
+  }
+
+  function premioConseguido(id) {
+    const o = EA.perfil.OBJETOS[id];
+    const muestra = Object.assign({}, db.usuario(), o.tipo === 'marco' ? { marco: id } : { accesorio: id });
+    dialogo(`<div class="premio">${EA.perfil.avatar(muestra, { tam: '8rem', quieto: false })}<h2>¡Conseguiste: ${esc(o.nombre)}!</h2></div>
+      <div class="botones"><button class="ea-btn ea-btn-sm" value="usar">Ponérmelo</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="cerrar" formnovalidate>Después</button></div>`, async () => {
+      await db.actualizarPerfil({ [o.tipo]: id });
+      pintaCanales();
+      pintaHilo();
+    });
+  }
+
   function persona(id, nombre) {
-    if (id === db.usuario().id) return;
+    const yo = id === db.usuario().id;
     const bloqueado = bloqueados.has(id);
-    dialogo(`<h2>${esc(nombre)}</h2>
+    const t = tarjetaDe(id);
+    const uni = t && t.universidad;
+    const ficha = t ? `<div class="ficha">
+        ${avatar(id, nombre, '6rem')}
+        ${t.titulo ? `<p><span class="ea-chip">${esc(EA.perfil.titulo(t.titulo))}</span></p>` : ''}
+        ${t.frase ? `<p class="ea-frase">“${esc(t.frase)}”</p>` : ''}
+        ${t.destacadas && t.destacadas.length ? `<p class="medallas">${t.destacadas.map((d) => EA.perfil.medalla(d, true, '2.6rem')).join('')}</p>` : ''}
+        ${uni ? `<p class="ea-muted">Meta: ${esc(uni.toUpperCase())}</p>` : ''}
+      </div>` : '';
+    if (yo) {
+      dialogo(`<h2>${esc(nombre)}</h2>${ficha}<div class="botones"><a class="ea-btn ea-btn-sm" href="cuenta.html">Personalizar mi perfil</a>${cerrarBtn}</div>`);
+      return;
+    }
+    dialogo(`<h2>${esc(nombre)}</h2>${ficha}
       <div class="botones">
         <button class="ea-btn ea-btn-sm" value="mencionar">Mencionar</button>
+        ${esMod() && t && t.frase ? '<button class="ea-btn ea-btn-ghost ea-btn-sm" value="quitar-frase">Quitar frase</button>' : ''}
         <button class="ea-btn ea-btn-ghost ea-btn-sm" value="bloquear">${bloqueado ? 'Desbloquear' : 'Bloquear'}</button>
         ${esMod() ? '<button class="ea-btn ea-btn-ghost ea-btn-sm" value="10">Silenciar 10 min</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="1440">Silenciar 24 h</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="expulsar">Expulsar</button>' : ''}
         ${cerrarBtn}
@@ -279,6 +401,10 @@
         pintaHilo();
       } else if (v === 'expulsar') {
         setTimeout(() => confirmarExpulsion(id, nombre), 0);
+      } else if (v === 'quitar-frase') {
+        await datos.quitarFrase(id);
+        tarjetas.delete(id);
+        await pedirTarjetas([id]);
       } else {
         await datos.silenciar(id, Number(v));
       }
@@ -343,6 +469,21 @@
       cerrarPaneles();
     } else if (a === 'reportes') {
       verReportes();
+    } else if (a === 'nuevo-evento') {
+      nuevoEvento();
+    } else if (a === 'reclamar') {
+      b.disabled = true;
+      const ok = await intentar(async () => {
+        const objeto = await datos.reclamar(Number(b.dataset.evento));
+        await pintaEventos();
+        premioConseguido(objeto);
+      });
+      if (!ok) b.disabled = false;
+    } else if (a === 'cerrar-evento') {
+      dialogo(`<h2>¿Cerrar este evento?</h2><p class="ea-muted">Nadie más podrá conseguir el premio. Quienes ya lo tienen lo conservan.</p><div class="botones"><button class="ea-btn ea-btn-sm" value="si">Cerrar evento</button>${cerrarBtn}</div>`, async () => {
+        await datos.cerrarEvento(Number(b.dataset.evento));
+        await pintaEventos();
+      });
     } else if (a === 'anteriores') {
       await intentar(async () => {
         const hilo = $('#hilo');
@@ -458,6 +599,7 @@
     alPresencia(lista) {
       conectados = lista.filter((x) => x && x.id);
       pintaMiembros();
+      pedirTarjetas(conectados.map((x) => x.id)).then((hay) => { if (hay && datos) pintaMiembros(); });
     },
     alEscribiendo(p) {
       if (p.canal !== actual || p.id === db.usuario()?.id || bloqueados.has(p.id)) return;

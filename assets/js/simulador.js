@@ -349,9 +349,29 @@
       });
       const el = document.getElementById('guardado');
       if (el) el.innerHTML = EA.db.usuario() ? 'Intento guardado en tu cuenta.' : 'Intento guardado en este dispositivo. <a class="underline" href="cuenta.html">Crea una cuenta</a> para conservar tu historial.';
+      avisarInsignias();
     } catch (e) {
       const el = document.getElementById('guardado');
       if (el) el.textContent = 'El intento quedó en este dispositivo, pero no se pudo subir a tu cuenta: ' + e.message;
+    }
+  }
+
+  /* Insignias que aún no se habían anunciado en este dispositivo. */
+  async function avisarInsignias() {
+    const u = EA.db.usuario();
+    if (!u) return;
+    try {
+      const r = await EA.db.progreso();
+      if (!r) return;
+      const clave = 'ea_insignias:' + u.id;
+      const vistas = EA.store.get(clave, []);
+      const nuevas = r.insignias.filter((i) => i.ganada && !vistas.includes(i.id) && EA.perfil.INSIGNIAS[i.id]);
+      EA.store.set(clave, r.insignias.filter((i) => i.ganada).map((i) => i.id));
+      const el = document.getElementById('guardado');
+      if (!el || !nuevas.length) return;
+      el.insertAdjacentHTML('afterend', `<div class="mt-3 text-sm"><p class="font-bold">${nuevas.length > 1 ? 'Insignias nuevas' : 'Insignia nueva'}</p><p class="flex flex-wrap justify-center gap-3 mt-1">${nuevas.map((i) => `<span class="flex items-center gap-1">${EA.perfil.medalla(i.id, true, '2.4rem')}${esc(EA.perfil.INSIGNIAS[i.id][0])}</span>`).join('')}</p><a class="underline" href="cuenta.html">Ver mis insignias</a></div>`);
+    } catch (e) {
+      console.warn(e);
     }
   }
 

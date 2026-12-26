@@ -36,6 +36,8 @@ El plan gratuito pausa los proyectos sin actividad y tiene límites de correos d
 - Registro: campo trampa, prueba de trabajo de un solo uso, límite por hora y rechazo de contraseñas filtradas.
 - Cuentas nuevas (24 horas): sin enlaces y con menos mensajes por minuto. Nadie puede repetir el mismo texto.
 - Moderación: silenciar, expulsar (borra sus mensajes) y ocultar automático con 3 reportes de cuentas de más de un día.
+- Perfil: el apodo y la frase pasan el mismo filtro que los mensajes; otros alumnos solo ven lo que devuelve la función `tarjetas`.
+- Eventos: en el canal `eventos` solo publican y crean eventos las cuentas con rol `admin`. Los premios (objetos) se entregan desde la base de datos tras comprobar la condición; las insignias las calcula `mis_insignias`. Sus dibujos están en `assets/js/perfil.js`.
 - `vercel.json` define las cabeceras de seguridad. Si cambias de proyecto de Supabase, cambia ahí su dirección.
 - Activa la verificación en dos pasos en Supabase, GitHub y Vercel.
 

@@ -11,6 +11,7 @@
   const CANALES = [
     ['anuncios', 'Información', 'anuncios', 'Avisos de la plataforma. Solo moderación publica.', 'anuncios'],
     ['reglas', 'Información', 'reglas', 'Respeto, nada de datos personales y nada de filtrar exámenes.', 'anuncios'],
+    ['eventos', 'Información', 'eventos', 'Eventos de la comunidad con objetos especiales. Solo administradores publican.', 'eventos'],
     ['general', 'Comunidad', 'general', 'Preséntate y platica sobre tu preparación.'],
     ['motivacion', 'Comunidad', 'motivación', 'Metas, avances y ánimo.'],
     ['matematicas', 'Materias', 'matemáticas', 'Dudas de matemáticas.'],
@@ -68,7 +69,9 @@
       },
       async enviar(canal, contenido, respuestaA) {
         const u = yo();
-        if (CANALES.find((c) => c.id === canal).tipo === 'anuncios' && u.rol === 'alumno') throw new Error('Solo moderación puede publicar en este canal.');
+        const tipo = CANALES.find((c) => c.id === canal).tipo;
+        if (tipo === 'anuncios' && u.rol === 'alumno') throw new Error('Solo moderación puede publicar en este canal.');
+        if (tipo === 'eventos' && u.rol !== 'admin') throw new Error('Solo los administradores pueden publicar en este canal.');
         revisar(contenido);
         const d = leer();
         const hace10 = Date.now() - 10000;
@@ -121,6 +124,15 @@
       async expulsar() { throw new Error('Expulsar solo funciona con la base de datos en la nube.'); },
       async readmitir() {},
       async silenciar() { throw new Error('Silenciar solo funciona con la base de datos en la nube.'); },
+      async tarjetas(ids) {
+        return EA.store.get('ea_usuarios', []).filter((u) => ids.includes(u.id))
+          .map(({ id, nombre, rol, pose, color, fondo, frase }) => ({ id, nombre, rol, pose, color, fondo, frase, destacadas: [] }));
+      },
+      async eventos() { return { lista: [], mios: [] }; },
+      async crearEvento() { throw new Error('Los eventos solo funcionan con la base de datos en la nube.'); },
+      async cerrarEvento() {},
+      async reclamar() { throw new Error('Los eventos solo funcionan con la base de datos en la nube.'); },
+      async quitarFrase() {},
       escribiendo(canal) { if (tubo) tubo.postMessage({ tipo: 'escribiendo', canal, id: yo().id, nombre: yo().nombre }); },
       conectar(oyentes) {
         escucha = oyentes;
@@ -207,6 +219,18 @@
       async expulsar(usuario) { ok(await sb.rpc('expulsar', { usuario })); },
       async readmitir(usuario) { ok(await sb.rpc('readmitir', { usuario })); },
       async silenciar(usuario, minutos) { ok(await sb.rpc('silenciar', { usuario, minutos })); },
+      async tarjetas(ids) { return ok(await sb.rpc('tarjetas', { ids })); },
+      async eventos() {
+        const [lista, mios] = await Promise.all([
+          sb.from('eventos').select('id,titulo,descripcion,objeto_id,condicion,inicia,termina').order('termina', { ascending: false }).limit(12),
+          sb.from('objetos_usuario').select('objeto_id').eq('user_id', yo().id)
+        ]);
+        return { lista: ok(lista), mios: ok(mios).map((o) => o.objeto_id) };
+      },
+      async crearEvento(e) { ok(await sb.rpc('crear_evento', { p_titulo: e.titulo, p_descripcion: e.descripcion, p_objeto: e.objeto, p_condicion: e.condicion, p_dias: e.dias })); },
+      async cerrarEvento(id) { ok(await sb.rpc('cerrar_evento', { p_evento: id })); },
+      async reclamar(id) { return ok(await sb.rpc('reclamar_objeto', { p_evento: id })); },
+      async quitarFrase(usuario) { ok(await sb.rpc('quitar_frase', { usuario })); },
       escribiendo(canal) { sala?.send({ type: 'broadcast', event: 'escribiendo', payload: { canal, id: yo().id, nombre: yo().nombre } }); },
       conectar(oyentes) {
         const u = yo();
