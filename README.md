@@ -43,6 +43,15 @@ El banco UV viene del proyecto original (con créditos en el sitio). Las demás 
 
 Algunas estructuras de examen son aproximadas y así se muestran en el sitio. Confírmalas con cada convocatoria.
 
+## Estilos
+
+`assets/css/tw.css` se genera a partir de las clases usadas. Si agregas clases nuevas en HTML o JavaScript, vuelve a generarlo:
+
+```bash
+npm install --no-save tailwindcss@3 @tailwindcss/forms
+npx tailwindcss -c tailwind.config.js -i assets/css/tw.src.css -o assets/css/tw.css --minify
+```
+
 ## Comprobaciones
 
 ```bash

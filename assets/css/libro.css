@@ -21,6 +21,8 @@
 .portada .aviso { display: inline-block; margin-top: 2rem; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: .35rem 1rem; font-size: .8rem; }
 
 .capitulo { background: var(--ea-paper); border: 1px solid var(--ea-line); border-radius: 1.25rem; padding: 1.5rem clamp(1rem, 4vw, 2.5rem); margin-bottom: 1.25rem; line-height: 1.65; scroll-margin-top: 6rem; overflow-wrap: anywhere; }
+/* En pantalla solo se dibujan los capítulos cercanos a la vista: el libro largo no traba el teléfono. */
+@media screen { .capitulo { content-visibility: auto; contain-intrinsic-size: auto 1200px; } }
 .capitulo .sobre { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ea-muted); margin: 0; }
 .capitulo h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; line-height: 1.15; margin: .25rem 0 1rem; }
 .capitulo h3 { font-size: 1.05rem; font-weight: 700; margin: 1.5rem 0 .5rem; }

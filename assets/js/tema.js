@@ -1,4 +1,4 @@
-/* Se carga en <head>: aplica el tema antes de pintar y configura Tailwind. */
+/* Se carga en <head>: aplica el tema antes de pintar. */
 (function () {
   'use strict';
   var oscuro = false;
@@ -6,10 +6,4 @@
     oscuro = localStorage.theme === 'dark' || (!localStorage.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
   } catch (e) { /* sin almacenamiento */ }
   document.documentElement.classList.toggle('dark', oscuro);
-  if (window.tailwind) {
-    window.tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: { fontFamily: { serif: ['"Cormorant Garamond"', 'serif'], sans: ['Inter', 'sans-serif'], handwritten: ['"Homemade Apple"', 'cursive'] } } }
-    };
-  }
 })();

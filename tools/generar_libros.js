@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Genera libros/guia-<id>.pdf a partir de libro.html. Uso: node tools/generar_libros.js [id...]
-   Requiere Playwright con Chromium y conexión para Tailwind y las fuentes. */
+   Requiere Playwright con Chromium. */
 'use strict';
 const http = require('http');
 const fs = require('fs');

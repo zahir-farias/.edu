@@ -16,7 +16,7 @@
   if (header) {
     header.innerHTML = `
       <header class="fixed top-3 md:top-5 left-0 right-0 z-40 flex justify-center px-3 pointer-events-none">
-        <nav class="pointer-events-auto w-full max-w-5xl h-14 md:h-16 bg-white/80 dark:bg-neutral-900/85 backdrop-blur-xl border border-black/10 dark:border-white/10 rounded-full flex items-center justify-between px-4 md:px-6 shadow-[0_8px_30px_rgb(0,0,0,0.06)]" aria-label="Principal">
+        <nav class="pointer-events-auto w-full max-w-5xl h-14 md:h-16 bg-white dark:bg-neutral-900 border border-black/10 dark:border-white/10 rounded-full flex items-center justify-between px-4 md:px-6 shadow-[0_8px_30px_rgb(0,0,0,0.06)]" aria-label="Principal">
           <div class="flex items-center gap-8">
             <a class="flex items-center gap-2" href="index.html">
               <span class="bg-black dark:bg-white text-white dark:text-black w-8 h-8 rounded-full grid place-items-center font-bold text-sm">EA</span>
@@ -46,7 +46,7 @@
   };
 
   const movil = document.createElement('nav');
-  movil.className = 'ea-movil fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-xl border-t border-black/10 dark:border-white/10 h-16 flex items-center justify-around px-1 md:hidden';
+  movil.className = 'ea-movil fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-neutral-900 border-t border-black/10 dark:border-white/10 h-16 flex items-center justify-around px-1 md:hidden';
   movil.setAttribute('aria-label', 'Secciones');
   movil.innerHTML = ENLACES.map(([k, href, t, icono]) => `<a href="${href}" class="flex flex-col items-center gap-0.5 ${k === pagina ? 'opacity-100' : 'opacity-50'}"${k === pagina ? ' aria-current="page"' : ''}><span class="material-symbols-outlined text-[22px]">${icono}</span><span class="text-[10px] font-bold">${t}</span></a>`).join('');
   if (!document.body.hasAttribute('data-sin-movil')) document.body.appendChild(movil);
