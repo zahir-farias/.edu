@@ -93,7 +93,7 @@
   const fallo = (error) => {
     if (!error) return;
     const m = String(error.message || error);
-    const traducciones = [[/Invalid login credentials/i, 'Correo o contraseña incorrectos.'], [/already registered/i, 'Ese correo ya está registrado.'], [/Email not confirmed/i, 'Confirma tu correo antes de entrar.'], [/Failed to fetch/i, 'Sin conexión con la base de datos. Intenta de nuevo.']];
+    const traducciones = [[/Invalid login credentials/i, 'Correo o contraseña incorrectos.'], [/already registered/i, 'Ese correo ya está registrado.'], [/Email not confirmed/i, 'Confirma tu correo antes de entrar.'], [/Failed to fetch/i, 'Sin conexión con la base de datos. Intenta de nuevo.'], [/email address not authorized|error sending confirmation/i, 'No se pudo enviar el correo de confirmación. Avisa a quien administra el sitio.'], [/rate limit/i, 'Hay demasiados registros en este momento. Intenta más tarde.']];
     const t = traducciones.find((x) => x[0].test(m));
     throw new Error(t ? t[1] : m);
   };

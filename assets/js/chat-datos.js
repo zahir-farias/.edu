@@ -202,6 +202,8 @@
         sala
           .on('postgres_changes', { event: '*', schema: 'public', table: 'mensajes' }, (p) => oyentes.alCambiar?.(p.new.canal_id, p.eventType === 'INSERT' ? p.new : null))
           .on('postgres_changes', { event: '*', schema: 'public', table: 'reacciones' }, (p) => oyentes.alReaccion?.((p.new && p.new.mensaje_id) || (p.old && p.old.mensaje_id)))
+          // La escucha de la base queda activa unos segundos después de conectar: al estarlo, se recupera lo que llegó en medio.
+          .on('system', {}, (p) => { if (p.extension === 'postgres_changes' && p.status === 'ok') oyentes.alListo?.(); })
           .on('broadcast', { event: 'escribiendo' }, ({ payload }) => oyentes.alEscribiendo?.(payload))
           .on('presence', { event: 'sync' }, () => oyentes.alPresencia?.(Object.values(sala.presenceState()).map((v) => v[0])))
           .subscribe((estado) => {

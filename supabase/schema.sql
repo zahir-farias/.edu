@@ -232,6 +232,11 @@ begin
   delete from auth.users where id = auth.uid();
 end $$;
 
+-- Las funciones de los disparadores no se llaman desde fuera.
+revoke execute on function public.crear_perfil(), public.recortar_intentos(), public.antes_de_publicar(), public.antes_de_editar()
+  from public, anon, authenticated;
+revoke execute on function public.es_mod() from public, anon;
+grant execute on function public.es_mod() to authenticated;
 revoke execute on function public.eliminar_mi_cuenta() from public, anon;
 revoke execute on function public.silenciar(uuid, int) from public, anon;
 revoke execute on function public.revisar_texto(text) from public, anon, authenticated;

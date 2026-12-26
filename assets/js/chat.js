@@ -427,6 +427,11 @@
         pintaCanales();
       }
     },
+    async alListo() {
+      if (!datos) return;
+      recargar();
+      try { ultimos = await datos.ultimos(); pintaCanales(); } catch (e) { error(e); }
+    },
     alReaccion(idMensaje) {
       if (!idMensaje || mensajes.some((m) => m.id === idMensaje)) oyentes.alCambiar(actual);
     },

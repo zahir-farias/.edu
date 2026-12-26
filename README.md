@@ -13,12 +13,15 @@ Para probar en tu computadora: `python3 -m http.server` y abre `http://localhost
 
 ### 2. Activar la base de datos (gratis)
 
-Sin este paso las cuentas y el chat funcionan en **modo de prueba**: los datos se quedan en cada navegador y nadie ve los mensajes de los demás.
+El sitio ya apunta a un proyecto de Supabase (`assets/js/config.js`) con `supabase/schema.sql` aplicado. Con la URL y la clave vacías, las cuentas y el chat funcionan en **modo de prueba**: los datos se quedan en cada navegador.
+
+Para montar otro proyecto:
 
 1. Crea un proyecto en <https://supabase.com> (plan Free).
 2. En **SQL Editor**, pega y ejecuta `supabase/schema.sql`.
 3. Copia la URL del proyecto y la clave **anon** en `assets/js/config.js`. Nunca uses la clave `service_role`.
-4. En **Authentication → URL Configuration**, pon la dirección de tu sitio como *Site URL*.
+4. En **Authentication → Sign In / Providers → Email**, desactiva **Confirm email** mientras no tengas un servidor de correo propio (SMTP): el de Supabase solo envía a los miembros de tu equipo y los alumnos no podrían registrarse.
+   En **Authentication → URL Configuration**, pon la dirección de tu sitio como *Site URL*.
 5. Crea tu cuenta en el sitio y hazte administrador con la instrucción que está al inicio de `supabase/schema.sql`.
 
 El plan gratuito pausa los proyectos sin actividad y tiene límites de correos de confirmación; revísalos antes de una convocatoria con muchos registros.

@@ -7,8 +7,8 @@
  * Si se dejan vacías, la plataforma funciona en modo local (datos solo en este dispositivo).
  */
 window.EA_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://ylelzglvllmkkatntlco.supabase.co',
+  supabaseAnonKey: 'sb_publishable_4DgUasDoZfIzxjXbK9rYQA_WdsVOgXV',
   // Solo si las noticias se sirven desde otro dominio (por defecto, /api/noticias en Vercel).
   noticiasApi: ''
 };
