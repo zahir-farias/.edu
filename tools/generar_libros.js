@@ -43,7 +43,7 @@ const servidor = http.createServer((req, res) => {
     await pagina.pdf({
       path: destino, preferCSSPageSize: true, printBackground: true, outline: true, tagged: true,
       displayHeaderFooter: true, headerTemplate: '<span></span>',
-      footerTemplate: '<div style="width:100%;font-size:8px;color:#666;text-align:center">EstudiandoAndo · guía independiente, no oficial · <span class="pageNumber"></span> / <span class="totalPages"></span></div>'
+      footerTemplate: '<div style="width:100%;font-size:8px;color:#42537d;text-align:center">EstudiandoAndo · guía independiente, no oficial · <span class="pageNumber"></span> / <span class="totalPages"></span></div>'
     });
     await pagina.emulateMedia({ media: null });
     console.log(id, (fs.statSync(destino).size / 1024).toFixed(0) + ' KB');

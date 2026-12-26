@@ -19,16 +19,17 @@
       return n + ' reactivos' + (extra ? ' (+' + extra + ' opcionales)' : '') + ' · ' + EA.minutosPara(u, bp, n) + ' min';
     };
     lista.innerHTML = visibles.map((u) => `
-      <li class="ea-card p-5 flex flex-col gap-3" style="border-top:6px solid ${u.color}">
-        <div class="flex items-start justify-between gap-3">
-          <p class="ea-serif text-4xl font-bold leading-none">${esc(u.sigla)}</p>
-          ${u.id === meta ? '<span class="ea-chip">Tu meta</span>' : ''}
-        </div>
-        <p class="text-sm font-bold">${esc(u.nombre)}</p>
-        <p class="text-xs ea-muted grow">${esc(u.examen)} · ${resumen(u)}<br>${esc(EA.CONFIANZA[u.confianza])}</p>
-        <div class="flex flex-wrap gap-2">
-          <a class="ea-btn ea-btn-sm" href="simulador.html?u=${u.id}">Hacer simulacro</a>
-          <a class="ea-btn ea-btn-ghost ea-btn-sm" href="libro.html?u=${u.id}">Guía</a>
+      <li class="ea-carpeta" style="--c:${u.color}">
+        <div class="ea-carpeta-fondo" aria-hidden="true"></div>
+        <p class="ea-carpeta-pestana">${u.id === meta ? '★ Tu meta' : 'Simulador'}</p>
+        <span class="ea-carpeta-hojas" aria-hidden="true"><i></i><i></i></span>
+        <div class="ea-carpeta-frente">
+          <div class="ea-etiqueta"><b>${esc(u.sigla)}</b><span>${esc(u.nombre)}</span></div>
+          <p class="text-xs font-bold grow">${esc(u.examen)} · ${resumen(u)}<br><span class="ea-muted">${esc(EA.CONFIANZA[u.confianza])}</span></p>
+          <div class="flex flex-wrap gap-2">
+            <a class="ea-btn ea-btn-sm principal" href="simulador.html?u=${u.id}">Abrir simulacro</a>
+            <a class="ea-btn ea-btn-ghost ea-btn-sm secundario" href="libro.html?u=${u.id}">Guía</a>
+          </div>
         </div>
       </li>`).join('') || '<li class="col-span-full text-center ea-muted">No hay simuladores con ese nombre.</li>';
   }

@@ -150,7 +150,7 @@
 <p>Subraya <b>NO, EXCEPTO, INCORRECTA, siempre, principalmente, primero, mayor, menor</b>. Muchos errores son de lectura, no de conocimiento.</p>` },
       { id: 'estudio', titulo: 'Cómo estudiar para que se te quede', html: `
 <h3>Recuerdo activo</h3>
-<p>Releer da sensación de dominio, pero se olvida pronto. Cierra el libro y escribe o explica lo que recuerdas; después compara. Las prácticas de cada capítulo sirven para eso.</p>
+<p>Releer da sensación de dominio, pero se olvida pronto. Cierra el libro y escribe o explica lo que recuerdas; después compara. Los simuladores sirven para eso.</p>
 <h3>Repaso espaciado</h3>
 <p>Repasa un tema al día siguiente, a los tres días, a la semana y a las dos semanas. Cada repaso es más corto que el anterior.</p>
 <h3>Mezcla temas</h3>

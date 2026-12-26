@@ -1,4 +1,4 @@
-/* Lector de las guías (ebooks): se arma con la estructura del examen, la teoría propia y práctica de los bancos. */
+/* Lector de las guías (ebooks): estructura del examen, consejos y la teoría de cada tema. Las preguntas viven en los simuladores. */
 (function () {
   'use strict';
   const EA = window.EA;
@@ -15,8 +15,7 @@
   document.title = 'Guía ' + u.sigla + ' ' + EDICION + ' | EstudiandoAndo';
 
   const ORDEN = ['lectura', 'redaccion', 'vocabulario', 'razonamiento', 'blandas', 'abstracto', 'aritmetica', 'algebra', 'geometria', 'trigonometria', 'analitica', 'calculo', 'probabilidad', 'financieras', 'fisica', 'quimica', 'biologia', 'salud', 'historia_mx', 'historia_un', 'geografia', 'civica', 'economia', 'derecho', 'administracion', 'psicologia', 'filosofia', 'literatura', 'arte', 'ingles'];
-  // Qué bancos alimentan la práctica de cada capítulo.
-  const BANCOS = { redaccion: ['redaccion', 'espanol'], ingles: ['ingles'], lectura: [] };
+  // La UV evalúa estas habilidades aunque su estructura no liste cada materia.
   const UV_MATERIAS = ['lectura', 'redaccion', 'vocabulario', 'razonamiento', 'aritmetica', 'algebra', 'geometria', 'probabilidad'];
 
   function capitulos() {
@@ -32,44 +31,6 @@
   const caps = capitulos();
   const titulo = (m) => EA.teoria[m].titulo;
   const nOpciones = u.variantes[0].bp.opciones;
-
-  const POR_CAPITULO = 20;
-
-  // ---------- Práctica: siempre la misma selección para cada guía ----------
-  function practica(m) {
-    const r = EA.rng(EA.hash('libro:' + u.id + ':' + m));
-    const out = [];
-    if (m === 'lectura') {
-      r.sample(EA.lecturas.lectura || [], 4).forEach((p) => {
-        p.items.forEach((base, i) => out.push(Object.assign({ pasaje: i === 0 ? p : null }, base, EA.armarOpciones(base, nOpciones, r))));
-      });
-      return out;
-    }
-    const materias = BANCOS[m] || [m];
-    const fijos = [], gens = [];
-    materias.forEach((x) => {
-      fijos.push.apply(fijos, EA.bancos[x] || []);
-      gens.push.apply(gens, EA.generadores[x] || []);
-    });
-    const vistos = new Set();
-    // Ejercicios con datos propios de esta guía; cada generador puede aportar más de uno.
-    const metaGen = gens.length ? (fijos.length ? 8 : POR_CAPITULO) : 0;
-    const orden = r.shuffle(gens);
-    for (let i = 0; out.length < metaGen && i < metaGen * 4; i++) {
-      const g = orden[i % orden.length];
-      const made = g.fn(EA.rng(EA.hash(u.id + g.id + ':' + i)));
-      const huella = made.q + made.ok + (made.fig || '');
-      const distintos = new Set(made.d.map(String));
-      distintos.delete(String(made.ok));
-      if (vistos.has(huella) || distintos.size < nOpciones - 1) continue;
-      vistos.add(huella);
-      out.push(Object.assign({}, made, EA.armarOpciones(made, nOpciones, r)));
-    }
-    r.sample(fijos, POR_CAPITULO - out.length).forEach((base) => {
-      if (!vistos.has(base.q + base.ok)) out.push(Object.assign({}, base, EA.armarOpciones(base, nOpciones, r)));
-    });
-    return r.shuffle(out);
-  }
 
   // ---------- Partes fijas ----------
   const horas = (min) => (min % 60 === 0 ? min / 60 + ' horas' : Math.floor(min / 60) + ' h ' + (min % 60) + ' min');
@@ -103,13 +64,13 @@
 
   const fijas = [
     { id: 'uso', titulo: 'Antes de empezar', html: `
-<p>Esta es una guía de estudio <b>independiente</b> elaborada por EstudiandoAndo. <b>No es la guía oficial</b> de ${esc(u.nombre)} ni de Ceneval, y no tiene su aval. Las explicaciones y los reactivos son material propio, organizado según los temas que se evalúan.</p>
+<p>Esta es una guía de estudio <b>independiente</b> elaborada por EstudiandoAndo. <b>No es la guía oficial</b> de ${esc(u.nombre)} ni de Ceneval, y no tiene su aval. Aquí están los temas de donde salen las preguntas, explicados con material propio.</p>
 <p>Antes de inscribirte confirma en la <b>convocatoria oficial</b> fechas, requisitos, sede y estructura del examen.</p>
 <h3>Cómo usar la guía</h3>
 <ol><li>Haz primero un <a href="simulador.html?u=${u.id}">simulacro</a> para saber dónde estás.</li>
-<li>Estudia un capítulo, haz su práctica sin mirar las respuestas y revisa la clave al final.</li>
-<li>Anota cada error con la razón (no lo sabía, leí mal, calculé mal).</li>
-<li>Repite el simulador: cada intento genera una versión distinta.</li></ol>` },
+<li>Estudia un tema y pega notas con lo que quieras recordar.</li>
+<li>Contesta en el simulador y anota cada error con su razón (no lo sabía, leí mal, calculé mal).</li>
+<li>Regresa al tema que fallaste. Cada simulacro genera una versión distinta.</li></ol>` },
     { id: 'examen', titulo: 'El examen', html: `
 <table><tbody><tr><th>Examen</th><td class="izq">${esc(u.examen)}</td></tr><tr><th>Reactivos</th><td class="izq">${cuentan} que cuentan${diagnostico ? ', más ' + diagnostico + ' de diagnóstico' : ''}</td></tr>
 <tr><th>Tiempo de la sesión</th><td class="izq">${horas(u.minutos)}</td></tr><tr><th>Opciones</th><td class="izq">${nOpciones} por reactivo</td></tr></tbody></table>
@@ -122,54 +83,48 @@
   ];
 
   // ---------- Armado ----------
-  const letra = (i) => 'ABCDEF'[i];
-  const clave = [];
-  let folio = 0;
+  const nota = (m) => (EA.teoria[m].claves ? '<div class="ea-post ea-nota nota-ideas" style="--giro:-.6deg"><p class="ea-manuscrita">Ideas clave</p><ul>' + EA.teoria[m].claves.map((c) => '<li>' + c + '</li>').join('') + '</ul></div>' : '');
+  const cuerpo = (m, ci) => '<p class="sobre">Tema ' + (ci + 1) + '</p><h2>' + esc(titulo(m)) + '</h2>' + nota(m) + EA.teoria[m].html;
 
-  const capHtml = caps.map((m, ci) => {
-    const t = EA.teoria[m];
-    const preguntas = practica(m).map((it) => {
-      folio++;
-      const lec = it.pasaje ? '<div class="pasaje"><p class="pasaje-t">' + esc(it.pasaje.titulo) + '</p><div class="ea-lectura">' + esc(it.pasaje.texto) + '</div></div>' : '';
-      clave.push({ n: folio, c: it.c, e: it.e, ok: it.o[it.c] });
-      // Enunciados, opciones y explicaciones son HTML propio (igual que en el simulador).
-      return lec + '<div class="reactivo"><p><b>' + folio + '.</b> ' + it.q + '</p>' + (it.fig ? '<div class="figura">' + it.fig + '</div>' : '') +
-        '<ol class="opciones">' + it.o.map((o, i) => '<li><b>' + letra(i) + ')</b> ' + o + '</li>').join('') + '</ol>' +
-        '<details><summary>Ver respuesta</summary><p><b>' + letra(it.c) + ') ' + it.o[it.c] + '.</b> ' + (it.e || '') + '</p></details></div>';
-    }).join('');
-    return '<section class="capitulo" id="c-' + m + '"><p class="sobre">Capítulo ' + (ci + 1) + '</p><h2>' + esc(t.titulo) + '</h2>' + t.html +
-      '<h3 class="practica-t">Práctica</h3>' + preguntas +
-      '<label class="hecho"><input type="checkbox" data-cap="' + m + '"> Ya estudié este capítulo</label></section>';
-  }).join('');
-
-  const claveHtml = '<section class="capitulo solo-impresion" id="clave"><h2>Clave de respuestas</h2>' +
-    clave.map((k) => '<p class="k"><b>' + k.n + '. ' + letra(k.c) + ')</b> ' + k.ok + (k.e ? ' — ' + k.e : '') + '</p>').join('') + '</section>';
+  const capHtml = caps.map((m, ci) => '<section class="capitulo" id="c-' + m + '">' + cuerpo(m, ci) +
+    '<label class="hecho"><input type="checkbox" data-cap="' + m + '"> Ya estudié este tema</label></section>').join('');
 
   const indice = fijas.map((s) => '<li><a href="#' + s.id + '">' + esc(s.titulo) + '</a></li>').join('') +
     caps.map((m) => '<li data-li="' + m + '"><a href="#c-' + m + '">' + esc(titulo(m)) + '</a></li>').join('');
+
+  const portada = `
+          <p class="ea-logo marca">${EA.logotipo ? EA.logotipo() : 'EstudiandoAndo'}</p>
+          <p class="sigla">${esc(u.sigla)}</p>
+          <h1>Guía de estudio ${EDICION}</h1>
+          <p>${esc(u.nombre)} · ${esc(u.examen)}</p>
+          <p class="aviso">Material independiente de preparación. No oficial.</p>`;
 
   app.innerHTML = `
     <div class="libro-barra no-imprimir">
       <a class="ea-btn ea-btn-ghost ea-btn-sm" href="biblioteca.html"><span class="material-symbols-outlined text-[18px]">arrow_back</span>Biblioteca</a>
       <span class="grow"></span>
+      <div class="l3-modo" role="group" aria-label="Forma de leer">
+        <button type="button" data-modo="libro">Libro</button>
+        <button type="button" data-modo="lectura">Lectura</button>
+      </div>
       <a class="ea-btn ea-btn-ghost ea-btn-sm" href="simulador.html?u=${u.id}">Simulador</a>
-      <a class="ea-btn ea-btn-sm" href="libros/guia-${u.id}.pdf" download><span class="material-symbols-outlined text-[18px]">download</span>Descargar PDF</a>
+      <a class="ea-btn ea-btn-sm" href="libros/guia-${u.id}.pdf" download><span class="material-symbols-outlined text-[18px]">download</span>PDF</a>
     </div>
     <div class="libro-rejilla">
       <aside class="indice no-imprimir"><details${window.matchMedia('(min-width: 900px)').matches ? ' open' : ''}><summary>Índice <span id="avance" class="ea-muted"></span></summary><ol>${indice}</ol></details></aside>
-      <article class="libro">
-        <div class="portada" style="--c:${u.color}">
-          <p class="marca">EstudiandoAndo</p>
-          <p class="sigla">${esc(u.sigla)}</p>
-          <h1>Guía de estudio ${EDICION}</h1>
-          <p>${esc(u.nombre)} · ${esc(u.examen)}</p>
-          <p class="aviso">Material independiente de preparación. No oficial.</p>
+      <div class="libro-centro">
+        <div id="visor" class="no-imprimir" style="--c:${u.color}"></div>
+        <div class="l3-acciones no-imprimir">
+          <button type="button" class="ea-btn ea-btn-ghost ea-btn-sm" id="pegar-nota">${EA.iconoNota || ''}Pegar una nota</button>
+          <label class="hecho" id="hecho-visor" hidden><input type="checkbox"> Ya estudié este tema</label>
         </div>
-        <section class="capitulo solo-impresion"><h2>Contenido</h2><ol>${indice}</ol></section>
-        ${fijas.map((s) => '<section class="capitulo" id="' + s.id + '"><h2>' + esc(s.titulo) + '</h2>' + s.html + '</section>').join('')}
-        ${capHtml}
-        ${claveHtml}
-      </article>
+        <article class="libro">
+          <div class="portada" style="--c:${u.color}">${portada}</div>
+          <section class="capitulo solo-impresion"><h2>Contenido</h2><ol>${indice}</ol></section>
+          ${fijas.map((s) => '<section class="capitulo" id="' + s.id + '"><h2>' + esc(s.titulo) + '</h2>' + s.html + '</section>').join('')}
+          ${capHtml}
+        </article>
+      </div>
     </div>`;
 
   app.querySelectorAll('.libro table').forEach((t) => {
@@ -179,6 +134,10 @@
     d.appendChild(t);
   });
 
+  const secciones = [{ id: 'contenido', titulo: 'Contenido', html: '<h2>Contenido</h2><ol class="l3-indice">' + indice + '</ol>' }]
+    .concat(fijas.map((s) => ({ id: s.id, titulo: esc(s.titulo), html: '<h2>' + esc(s.titulo) + '</h2>' + s.html })))
+    .concat(caps.map((m, ci) => ({ id: m, titulo: esc(titulo(m)), html: cuerpo(m, ci) })));
+
   // Avance de estudio guardado en el dispositivo.
   const KEY = 'ea_libro_' + u.id;
   const hechos = new Set(EA.store.get(KEY, []));
@@ -186,15 +145,83 @@
     app.querySelectorAll('[data-li]').forEach((li) => li.classList.toggle('listo', hechos.has(li.dataset.li)));
     document.getElementById('avance').textContent = '· ' + caps.filter((c) => hechos.has(c)).length + '/' + caps.length;
   };
+  const marca = (cap, si) => {
+    if (si) hechos.add(cap); else hechos.delete(cap);
+    EA.store.set(KEY, Array.from(hechos));
+    app.querySelectorAll('input[data-cap="' + cap + '"]').forEach((b) => { b.checked = si; });
+    pinta();
+  };
   app.querySelectorAll('input[data-cap]').forEach((box) => {
     box.checked = hechos.has(box.dataset.cap);
-    box.addEventListener('change', () => {
-      if (box.checked) hechos.add(box.dataset.cap); else hechos.delete(box.dataset.cap);
-      EA.store.set(KEY, Array.from(hechos));
-      pinta();
-    });
+    box.addEventListener('change', () => marca(box.dataset.cap, box.checked));
   });
   pinta();
+
+  // ---------- Libro en 3D y lectura continua ----------
+  const visor = document.getElementById('visor');
+  const hechoVisor = document.getElementById('hecho-visor');
+  const cajaHecho = hechoVisor.querySelector('input');
+  const MARCA = 'ea_hoja_' + u.id;
+  const ancla = () => decodeURIComponent(location.hash.slice(1)).replace(/^c-/, '');
+  let libro = null, actual = null;
+
+  function alCambiar(a) {
+    actual = a;
+    if (a.sec) EA.store.set(MARCA, { sec: a.sec, col: a.col }); else EA.store.set(MARCA, null);
+    const esTema = caps.includes(a.sec);
+    hechoVisor.hidden = !esTema;
+    cajaHecho.checked = esTema && hechos.has(a.sec);
+    app.querySelectorAll('.indice a').forEach((l) => {
+      const aqui = l.getAttribute('href').slice(1).replace(/^c-/, '') === a.sec;
+      if (aqui) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+    });
+  }
+  cajaHecho.addEventListener('change', () => actual && marca(actual.sec, cajaHecho.checked));
+
+  function armaLibro() {
+    const inicio = ancla() ? { sec: ancla(), col: 0 } : EA.store.get(MARCA, null);
+    libro = EA.libro3d(visor, {
+      secciones, inicio, alCambiar,
+      portada: portada + '<p class="l3-abrir">Toca para abrir</p>',
+      contra: '<div class="l3-mascota">' + EA.mascota('lee') + '</div><p class="sigla-chica">Mucho éxito</p><p>Ahora ponlo a prueba en el simulador de ' + esc(u.sigla) + '.</p><p><a class="ea-btn ea-btn-sm l3-boton" href="simulador.html?u=' + u.id + '">Ir al simulador</a></p>'
+    });
+  }
+
+  function modo(cual, guardar) {
+    const esLibro = cual !== 'lectura';
+    app.classList.toggle('modo-libro', esLibro);
+    app.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.modo === 'libro') === esLibro)));
+    visor.hidden = !esLibro;
+    if (guardar) EA.store.set('ea_lector', cual);
+    if (!esLibro) { hechoVisor.hidden = true; return; }
+    if (!libro) armaLibro(); else libro.repartir();
+  }
+  app.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => modo(b.dataset.modo, true)));
+
+  app.querySelector('.indice').addEventListener('click', (e) => {
+    const l = e.target.closest('a[href^="#"]');
+    if (!l || !app.classList.contains('modo-libro') || !libro) return;
+    e.preventDefault();
+    libro.irA(l.getAttribute('href').slice(1).replace(/^c-/, ''));
+    if (!window.matchMedia('(min-width: 900px)').matches) l.closest('details').open = false;
+    visor.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+
+  document.getElementById('pegar-nota').addEventListener('click', () => {
+    const libroAbierto = app.classList.contains('modo-libro') && actual;
+    const sec = libroAbierto ? actual.sec : null;
+    EA.apuntes?.nueva({
+      etiqueta: 'Guía ' + u.sigla + (libroAbierto && sec ? ' · ' + actual.titulo.replace(/&amp;/g, '&') : ''),
+      enlace: 'libro.html?u=' + u.id + (sec ? '#' + sec : '')
+    });
+  });
+
+  // Se reparte en hojas cuando las letras ya cargaron; si no, las cuentas salen mal.
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    modo(EA.store.get('ea_lector', 'libro'));
+    if (ancla() && !app.classList.contains('modo-libro')) (document.getElementById('c-' + ancla()) || document.getElementById(ancla()))?.scrollIntoView();
+    document.body.dataset.listo = '1';
+  });
 
   // Si el PDF aún no está publicado, el botón imprime la página.
   const boton = app.querySelector('a[download]');
@@ -207,6 +234,5 @@
     }).catch(() => {});
   }
 
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  document.body.dataset.listo = '1';
+  window.addEventListener('hashchange', () => { if (ancla() && libro && app.classList.contains('modo-libro')) libro.irA(ancla()); });
 })();

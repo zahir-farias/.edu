@@ -76,24 +76,51 @@
     $('filtros').innerHTML = Object.entries(CATEGORIAS).map(([k, t]) => `<button type="button" class="ea-btn ea-btn-sm ${k === categoria ? '' : 'ea-btn-ghost'}" aria-pressed="${k === categoria}" data-c="${k}">${t}</button>`).join('');
   }
 
+  // Chincheta o cinta: depende de la dirección de la nota, así cada una conserva la suya.
+  const semilla = (t) => Array.from(String(t)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const chincheta = '<svg class="n-chincheta" viewBox="0 0 28 32" aria-hidden="true"><ellipse cx="17" cy="27" rx="8" ry="3" fill="rgba(8,21,56,.28)"/><path d="M13 17l2 12" stroke="#8b95ad" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="12" r="10" fill="currentColor"/><circle cx="10" cy="9" r="3.2" fill="#fff" opacity=".65"/></svg>';
+  const sello = (u) => `<span class="n-sello" style="--c:${u.color}">${esc(u.sigla)}</span>`;
+
   function tarjeta(n, destacada) {
     const u = EA.universidad(n.uni);
     const f = new Date(n.fecha);
     const guardada = guardadas.some((g) => g.url === n.url);
-    return `<li class="ea-card n-nota ${destacada ? 'destacada' : ''} ${leidas.has(n.url) ? 'leida' : ''}" style="--c:${u.color}">
-      <div class="n-fecha" aria-hidden="true"><b>${f.getDate()}</b><span>${f.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')}</span></div>
-      <div class="min-w-0">
-        <a class="titulo" href="${esc(enlace(n.url))}" data-leer="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.titulo)}</a>
-        <div class="n-meta">
-          <span class="ea-chip text-white" style="background:${u.color};border-color:${u.color}">${esc(u.sigla)}</span>
-          <span class="ea-chip">${esc(CATEGORIAS[n.categoria] || 'Admisión')}</span>
-          ${n.oficial ? '<span class="ea-chip" style="color:var(--ea-ok)">Sitio oficial</span>' : ''}
-          ${esNueva(n) ? '<span class="ea-chip" style="color:var(--ea-accent)">Nueva</span>' : ''}
-          <span class="ea-muted">${esc(n.fuente)} · ${esc(hace(n.fecha))}</span>
-          <button type="button" data-guardar="${esc(n.url)}" aria-pressed="${guardada}">${guardada ? 'Quitar' : 'Guardar'}</button>
-        </div>
+    const r = semilla(n.url);
+    const giro = (((r % 9) - 4) * (destacada ? 0.15 : 0.45)).toFixed(2);
+    const conCinta = r % 2 === 0;
+    const imagen = /^https:\/\//i.test(n.imagen || '') ? n.imagen : '';
+    return `<li class="n-nota ${destacada ? 'destacada' : ''} ${conCinta ? 'con-cinta' : 'con-chincheta'} ${leidas.has(n.url) ? 'leida' : ''}" style="--c:${u.color};--giro:${giro}deg;--pin:${['#e0455e', '#f5b800', '#2f6fed', '#1f9d62'][r % 4]}">
+      ${conCinta ? '' : chincheta}
+      <figure class="n-foto">
+        ${sello(u)}
+        ${imagen ? `<img src="${esc(imagen)}" alt="Imagen del sitio ${esc(n.sitio || n.fuente)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+        <figcaption>${esc(n.sitio || n.fuente)}</figcaption>
+        <span class="n-fecha" aria-hidden="true"><b>${f.getDate()}</b>${f.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '')}</span>
+      </figure>
+      <a class="titulo" href="${esc(enlace(n.url))}" data-leer="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.titulo)}</a>
+      <div class="n-meta">
+        <span class="ea-chip">${esc(CATEGORIAS[n.categoria] || 'Admisión')}</span>
+        ${n.oficial ? '<span class="ea-chip" style="color:var(--ea-ok)">Sitio oficial</span>' : ''}
+        ${esNueva(n) ? '<span class="ea-chip" style="color:var(--ea-accent)">Nueva</span>' : ''}
+        <span class="ea-muted">${esc(n.fuente)} · ${esc(hace(n.fecha))}</span>
+      </div>
+      <div class="n-acciones">
+        <button type="button" data-guardar="${esc(n.url)}" aria-pressed="${guardada}">${guardada ? 'Quitar' : 'Guardar'}</button>
+        <button type="button" data-anotar="${esc(n.url)}">Anotar</button>
       </div>
     </li>`;
+  }
+
+  // Las notas recién llegadas se «pegan» en el tablero una tras otra.
+  let pegadas = '';
+  function pegar() {
+    const huella = datos ? datos.actualizado : '';
+    if (!huella || huella === pegadas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const notas = Array.from(document.querySelectorAll('#lista .n-nota')).slice(0, 9);
+    if (!notas.length) return;
+    pegadas = huella;
+    notas.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-18px) scale(1.06) rotate(-2deg)' }, { opacity: 1, transform: 'none' }],
+      { duration: 320, delay: i * 70, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
   }
 
   function aviso() {
@@ -109,11 +136,11 @@
     pestanas();
     const caja = $('lista');
     if (!seguidas.length && pestana !== 'guardadas') {
-      caja.innerHTML = '<p class="ea-card n-vacio">Elige arriba las universidades a las que quieres entrar.</p>';
+      caja.innerHTML = '<div class="ea-card n-vacio">' + (EA.mascota ? '<span class="ea-suelto">' + EA.mascota('lee') + '</span>' : '') + '<p>Elige arriba las universidades a las que quieres entrar.</p></div>';
       return;
     }
     if (estado === 'cargando' && !datos && pestana !== 'guardadas') {
-      caja.innerHTML = '<p class="text-center ea-muted py-8">Buscando noticias recientes…</p>';
+      caja.innerHTML = '<div class="ea-cargando">' + (EA.mascota ? EA.mascota('anda') : '') + '<p class="ea-muted">Buscando noticias recientes…</p></div>';
       return;
     }
 
@@ -136,6 +163,7 @@
         const del = visibles.slice(destacar ? 1 : 0).filter((n) => { const d = (Date.now() - new Date(n.fecha)) / 864e5; return (min === 0 || d >= min) && d < dias; });
         return del.length ? `<h2 class="n-grupo">${nombre}</h2><ul class="n-lista">${del.map((n) => tarjeta(n)).join('')}</ul>` : '';
       }).join('');
+    pegar();
   }
 
   async function cargar() {
@@ -174,6 +202,12 @@
     $('universidades').querySelector('[data-u="' + id + '"]')?.focus();
   });
 
+  // Si la imagen del sitio no carga, queda la ficha con las siglas.
+  $('lista').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+
+  // Los logotipos (casi cuadrados) se muestran completos; las fotos llenan la ficha.
+  $('lista').addEventListener('load', (e) => { const i = e.target; if (i.tagName === 'IMG' && i.naturalWidth / i.naturalHeight < 1.35) i.classList.add('es-logo'); }, true);
+
   document.querySelector('main').addEventListener('click', (e) => {
     const leer = e.target.closest('[data-leer]');
     if (leer) {
@@ -185,7 +219,12 @@
     const c = e.target.closest('[data-c]');
     const p = e.target.closest('[data-p]');
     const g = e.target.closest('[data-guardar]');
-    if (c) {
+    const an = e.target.closest('[data-anotar]');
+    if (an) {
+      const nota = todas().find((n) => n.url === an.dataset.anotar);
+      const uni = nota && EA.universidad(nota.uni);
+      if (nota) EA.apuntes?.nueva({ texto: nota.titulo + '\n\nFecha importante: ', color: 'rosa', etiqueta: 'Noticia · ' + (uni ? uni.sigla : ''), enlace: 'noticias.html' });
+    } else if (c) {
       categoria = c.dataset.c;
       pinta();
       $('filtros').querySelector('[data-c="' + categoria + '"]')?.focus();

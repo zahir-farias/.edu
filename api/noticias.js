@@ -93,6 +93,89 @@ function esOficial(sitio, dominios) {
   }
 }
 
+// ---------- Imagen de portada del sitio de donde viene cada nota ----------
+const PORTADAS = new Map(); // origen → { url, hasta }
+
+// Solo nombres públicos: nada de direcciones IP, puertos raros ni redes internas.
+function sitioPublico(u) {
+  try {
+    const x = new URL(u);
+    const h = x.hostname.toLowerCase();
+    if (!/^https?:$/.test(x.protocol) || x.port || x.username || x.password) return null;
+    if (!h.includes('.') || h.includes(':') || /^[\d.]+$/.test(h) || /\.(local|localhost|internal|lan|home|corp|arpa)\.?$/.test(h)) return null;
+    return x;
+  } catch (e) {
+    return null;
+  }
+}
+
+function extraerImagen(html, base) {
+  const etiquetas = String(html).match(/<(meta|link)\b[^>]*>/gi) || [];
+  const atributo = (t, n) => {
+    const m = t.match(new RegExp('\\s' + n + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i'));
+    return m ? entidades(m[1] || m[2] || m[3] || '') : '';
+  };
+  const busca = (nombre, clave, valor) => {
+    const t = etiquetas.find((x) => (atributo(x, 'property') || atributo(x, 'name') || atributo(x, 'rel')).toLowerCase() === nombre);
+    return t ? atributo(t, valor) : '';
+  };
+  const candidata = busca('og:image', 'property', 'content') || busca('og:image:secure_url', 'property', 'content') ||
+    busca('twitter:image', 'name', 'content') || busca('apple-touch-icon', 'rel', 'href');
+  if (!candidata) return '';
+  try {
+    const url = new URL(candidata, base);
+    if (url.protocol === 'http:') url.protocol = 'https:';
+    return url.protocol === 'https:' && sitioPublico(url.href) && url.href.length < 600 ? url.href : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+async function leerPortada(origen, senal) {
+  let actual = sitioPublico(origen);
+  for (let salto = 0; actual && salto < 4; salto++) {
+    const res = await fetch(actual.href, { redirect: 'manual', signal: senal, headers: { 'User-Agent': 'EstudiandoAndo-noticias/1.0', Accept: 'text/html' } });
+    if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
+      actual = sitioPublico(new URL(res.headers.get('location'), actual).href);
+      continue;
+    }
+    if (!res.ok || !/text\/html/i.test(res.headers.get('content-type') || '') || !res.body) return '';
+    // La portada puede pesar mucho; las etiquetas que importan van al principio.
+    let html = '';
+    const texto = new TextDecoder();
+    for await (const trozo of res.body) {
+      html += texto.decode(trozo, { stream: true });
+      if (html.length > 250000 || /<\/head>/i.test(html)) break;
+    }
+    return extraerImagen(html, actual);
+  }
+  return '';
+}
+
+async function portada(origen) {
+  const guardada = PORTADAS.get(origen);
+  if (guardada && guardada.hasta > Date.now()) return guardada.url;
+  let url = '';
+  try {
+    url = await leerPortada(origen, AbortSignal.timeout(2200));
+  } catch (e) {
+    url = '';
+  }
+  if (PORTADAS.size > 300) PORTADAS.clear();
+  PORTADAS.set(origen, { url, hasta: Date.now() + (url ? 6 * 36e5 : 36e5) });
+  return url;
+}
+
+async function ponerImagenes(noticias) {
+  const sitios = Array.from(new Set(noticias.map((n) => n.sitio).filter((s) => sitioPublico(s)))).slice(0, 24);
+  const imagenes = new Map(await Promise.all(sitios.map(async (s) => [s, await portada(s)])));
+  noticias.forEach((n) => {
+    n.imagen = imagenes.get(n.sitio) || '';
+    const x = sitioPublico(n.sitio);
+    n.sitio = x ? x.hostname.replace(/^www\./, '') : '';
+  });
+}
+
 function procesar(uni, items, ahora) {
   const f = FUENTES[uni];
   const limite = ahora - DIAS_MAXIMOS * 864e5;
@@ -104,7 +187,7 @@ function procesar(uni, items, ahora) {
     if (!f.nombra.test(texto) || RUIDO.test(texto) || REDES.test(it.fuente || '')) return;
     const cat = CATEGORIAS.find(([, re]) => re.test(texto));
     if (!cat) return;
-    validas.push({ uni, titulo: it.titulo, url: it.url, fuente: it.fuente || 'Medio sin nombre', fecha: it.fecha.toISOString(), categoria: cat[0], oficial: esOficial(it.sitio, f.dominios) });
+    validas.push({ uni, sitio: it.sitio, titulo: it.titulo, url: it.url, fuente: it.fuente || 'Medio sin nombre', fecha: it.fecha.toISOString(), categoria: cat[0], oficial: esOficial(it.sitio, f.dominios) });
   });
 
   // Lo oficial primero al elegir qué copia de una nota se conserva; después, lo más reciente.
@@ -149,6 +232,7 @@ async function handler(req, res) {
     else errores.push(ids[i]);
   });
   noticias.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  await ponerImagenes(noticias);
 
   if (errores.length === ids.length) {
     res.statusCode = 502;
@@ -164,3 +248,5 @@ module.exports = handler;
 module.exports.FUENTES = FUENTES;
 module.exports.leerRss = leerRss;
 module.exports.procesar = procesar;
+module.exports.extraerImagen = extraerImagen;
+module.exports.sitioPublico = sitioPublico;

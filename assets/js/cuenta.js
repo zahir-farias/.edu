@@ -26,7 +26,7 @@
           <button type="button" role="tab" aria-selected="${!registro}" class="ea-btn grow ${registro ? 'ea-btn-ghost' : ''}" data-pestana="entrar">Iniciar sesión</button>
           <button type="button" role="tab" aria-selected="${registro}" class="ea-btn grow ${registro ? '' : 'ea-btn-ghost'}" data-pestana="registro">Crear cuenta</button>
         </div>
-        <form id="acceso" class="ea-card p-5 md:p-6 space-y-4" novalidate>
+        <form id="acceso" class="ea-card ea-cinta p-5 md:p-6 space-y-4" novalidate>
           ${registro ? campo('nombre', 'Nombre o apodo', 'autocomplete="nickname" maxlength="40" required') : ''}
           ${campo('email', 'Correo', 'type="email" autocomplete="email" required')}
           ${campo('password', 'Contraseña', `type="password" minlength="8" autocomplete="${registro ? 'new-password' : 'current-password'}" required`)}
@@ -48,7 +48,7 @@
       ${avisoModo()}
       <div class="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <div class="space-y-4">
-          <form id="perfil" class="ea-card p-5 space-y-3">
+          <form id="perfil" class="ea-card ea-cinta p-5 space-y-3">
             <h2 class="font-bold">Mi perfil</h2>
             <p class="text-sm ea-muted break-all">${esc(u.email)}${u.rol !== 'alumno' ? ' · <span class="ea-chip">' + esc(u.rol) + '</span>' : ''}</p>
             ${campo('nombre', 'Nombre o apodo', `value="${esc(u.nombre)}" maxlength="40" required`)}
@@ -171,6 +171,8 @@
       } else {
         await db.entrar(d.email, d.password);
       }
+      // Al entrar se muestra el perfil desde arriba, no a media página.
+      if (f.id !== 'perfil' && db.usuario()) window.scrollTo(0, 0);
     } catch (err) {
       di(err.message, true);
     }

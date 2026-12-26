@@ -15,12 +15,14 @@
 <div id="ea-header"></div>
 <main class="pt-24 md:pt-32 max-w-5xl mx-auto px-4">
   <header class="text-center max-w-2xl mx-auto mb-8">
-    <h1 class="ea-serif text-4xl md:text-6xl font-semibold leading-tight">Simuladores</h1>
+    <div class="ea-cabeza-mascota" data-mascota="piensa"></div>
+    <h1 class="ea-serif text-4xl md:text-6xl font-semibold leading-tight"><span class="ea-marca">Simuladores</span></h1>
     <p class="ea-muted mt-3">Con cronómetro y resultados por sección. Cada intento arma una versión distinta: cambian las preguntas, los datos y el orden de las opciones.</p>
     <label class="sr-only" for="buscar">Buscar universidad</label>
     <input id="buscar" type="search" class="ea-input mt-5 max-w-sm mx-auto" placeholder="Buscar universidad…">
   </header>
-  <ul id="simuladores" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></ul>
+  <p class="text-center mb-4"><span class="ea-anotacion">Abre la carpeta de tu universidad ↓</span></p>
+  <ul id="simuladores" class="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"></ul>
   <noscript><p class="text-center">Activa JavaScript para ver los simuladores.</p></noscript>
 </main>
 <div id="ea-footer"></div>
@@ -31,6 +33,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/layout.js"></script>
+<script src="assets/js/apuntes.js"></script>
 <script src="assets/js/simuladores.js"></script>
 </body>
 </html>
