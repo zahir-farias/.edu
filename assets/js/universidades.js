@@ -129,13 +129,16 @@
 
   const URL_EXANI = 'https://www.ceneval.edu.mx/';
 
+  // Las páginas que solo listan universidades no cargan el banco UV.
+  const uvBp = EA.uvBlueprint && { opciones: 3, secciones: EA.uvBlueprint.secciones.concat([inglesDiag]) };
+
   EA.universidades = [
     {
       id: 'uv', sigla: 'UV', nombre: 'Universidad Veracruzana', color: '#2563eb', examen: 'EXANI-II', minutos: 180, confianza: 'oficial',
       nota: 'La guía EXANI-II (2024) indica 120 reactivos en 3 horas: 90 que cuentan (lectura, redacción y matemáticas) y 30 de inglés diagnóstico, sin módulos. Las 90 salen del banco UV.',
       fuente: ['Universidad Veracruzana', 'https://www.uv.mx/escolar/'],
       creditos: { texto: 'Banco recopilado gracias al Profe Cristian.', url: 'https://www.youtube.com/@ProfeCristian' },
-      variantes: [{ id: 'general', nombre: 'Examen UV', bp: { opciones: 3, secciones: EA.uvBlueprint.secciones.concat([inglesDiag]) } }]
+      variantes: [{ id: 'general', nombre: 'Examen UV', bp: uvBp }]
     },
     {
       id: 'unam', sigla: 'UNAM', nombre: 'Universidad Nacional Autónoma de México', color: '#1e3a8a', examen: 'Examen de selección UNAM', minutos: 180, confianza: 'oficial',

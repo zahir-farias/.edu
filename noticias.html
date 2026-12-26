@@ -9,33 +9,34 @@
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fuentes.css">
 <link rel="stylesheet" href="assets/css/ea.css">
+<link rel="stylesheet" href="assets/css/noticias.css">
 <link rel="stylesheet" href="assets/css/tw.css">
 </head>
 <body data-page="noticias" class="min-h-screen">
 <div id="ea-header"></div>
-<main class="pt-24 md:pt-32 max-w-5xl mx-auto px-4">
-  <header class="mb-6 max-w-2xl">
-    <h1 class="ea-serif text-4xl md:text-6xl font-semibold leading-tight">Noticias de admisión</h1>
-    <p class="ea-muted mt-2">Sigue las universidades a las que quieres entrar. Aparece primero lo más reciente.</p>
+<main class="noticias pt-24 md:pt-32 px-4">
+  <header class="n-cabeza">
+    <div>
+      <h1 class="ea-serif text-4xl md:text-6xl font-semibold leading-tight">Noticias de admisión</h1>
+      <p id="estado" class="text-sm ea-muted mt-1" role="status">Convocatorias, fechas y resultados de tus universidades.</p>
+    </div>
+    <button type="button" id="actualizar" class="ea-btn ea-btn-ghost ea-btn-sm"><span class="material-symbols-outlined text-[18px]">refresh</span>Actualizar</button>
   </header>
-  <section aria-labelledby="t-unis" class="ea-card p-4 mb-4">
-    <h2 id="t-unis" class="font-bold text-sm mb-2">Mis universidades</h2>
-    <div id="universidades" class="flex flex-wrap gap-2"></div>
+  <details id="elegir" class="ea-card n-elegir">
+    <summary><span id="elegir-t">Elegir mis universidades</span><span class="material-symbols-outlined">chevron_right</span></summary>
+    <div id="universidades" class="n-unis"></div>
+  </details>
+  <section id="resumen" class="n-resumen" aria-label="Lo último de cada universidad"></section>
+  <section aria-label="Noticias">
+    <div class="n-controles">
+      <div id="pestanas" class="n-fila" role="group" aria-label="Filtrar por universidad"></div>
+      <label class="sr-only" for="buscar">Buscar en las noticias</label>
+      <input id="buscar" type="search" class="ea-input" placeholder="Buscar (por ejemplo: resultados)">
+      <div id="filtros" class="n-fila" role="group" aria-label="Filtrar por tema"></div>
+    </div>
+    <div id="lista"></div>
+    <p class="text-xs ea-muted mt-6">Los titulares vienen de Google Noticias y pertenecen a sus medios. Las fechas y requisitos válidos son los de la convocatoria oficial.</p>
   </section>
-  <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
-    <section aria-label="Noticias" class="min-w-0">
-      <div class="flex gap-2 mb-3">
-        <label class="sr-only" for="buscar">Buscar en las noticias</label>
-        <input id="buscar" type="search" class="ea-input" placeholder="Buscar (por ejemplo: resultados)">
-        <button type="button" id="actualizar" class="ea-btn ea-btn-ghost" aria-label="Actualizar noticias"><span class="material-symbols-outlined text-[20px]">refresh</span></button>
-      </div>
-      <div id="filtros" class="flex flex-wrap gap-2 mb-2"></div>
-      <p id="estado" class="text-xs ea-muted" role="status"></p>
-      <div id="lista"></div>
-      <p class="text-xs ea-muted mt-6">Los titulares vienen de Google Noticias y pertenecen a sus medios. Verifica siempre en la fuente oficial.</p>
-    </section>
-    <aside><div id="oficiales" class="ea-card p-4 empty:hidden lg:sticky lg:top-28"></div></aside>
-  </div>
   <noscript><p class="text-center">Activa JavaScript para ver las noticias.</p></noscript>
 </main>
 <div id="ea-footer"></div>
