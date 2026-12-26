@@ -58,7 +58,7 @@
         <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-6 justify-between text-sm">
           <div class="max-w-md">
             <p class="font-bold mb-2">EstudiandoAndo</p>
-            <p class="ea-muted text-xs leading-relaxed">Proyecto independiente de preparación para el examen de admisión. No está afiliado a ninguna universidad ni a Ceneval. Los reactivos y las guías son material propio de práctica; confirma siempre fechas y requisitos en la convocatoria oficial.</p>
+            <p class="ea-muted text-xs leading-relaxed">Proyecto independiente de preparación para el examen de admisión. No está afiliado a ninguna universidad ni a Ceneval. Los reactivos y las guías son material de práctica, no exámenes oficiales; confirma siempre fechas y requisitos en la convocatoria oficial.</p>
           </div>
           <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold ea-muted content-start">
             ${ENLACES.map(([, href, t]) => `<a class="hover:underline" href="${href}">${t}</a>`).join('')}
