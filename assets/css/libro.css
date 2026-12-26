@@ -31,6 +31,7 @@
 .capitulo ol { list-style: decimal; padding-left: 1.3rem; }
 .capitulo a { text-decoration: underline; }
 .capitulo td.izq { text-align: left; }
+.capitulo th, .capitulo td { overflow-wrap: break-word; }
 .capitulo th.sem { white-space: nowrap; }
 .capitulo .nota { font-size: .8rem; color: var(--ea-muted); }
 .capitulo .clave, .capitulo .ejemplo { border-left: 4px solid var(--ea-accent); background: var(--ea-soft); border-radius: .5rem; padding: .7rem 1rem; margin: 1rem 0; }

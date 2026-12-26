@@ -33,13 +33,15 @@
   const titulo = (m) => EA.teoria[m].titulo;
   const nOpciones = u.variantes[0].bp.opciones;
 
+  const POR_CAPITULO = 20;
+
   // ---------- Práctica: siempre la misma selección para cada guía ----------
   function practica(m) {
     const r = EA.rng(EA.hash('libro:' + u.id + ':' + m));
     const out = [];
     if (m === 'lectura') {
-      r.sample(EA.lecturas.lectura || [], 2).forEach((p) => {
-        p.items.slice(0, 5).forEach((base, i) => out.push(Object.assign({ pasaje: i === 0 ? p : null }, base, EA.armarOpciones(base, nOpciones, r))));
+      r.sample(EA.lecturas.lectura || [], 4).forEach((p) => {
+        p.items.forEach((base, i) => out.push(Object.assign({ pasaje: i === 0 ? p : null }, base, EA.armarOpciones(base, nOpciones, r))));
       });
       return out;
     }
@@ -49,14 +51,21 @@
       fijos.push.apply(fijos, EA.bancos[x] || []);
       gens.push.apply(gens, EA.generadores[x] || []);
     });
-    const nGen = Math.min(gens.length, fijos.length ? 4 : 8);
     const vistos = new Set();
-    r.sample(gens, nGen).forEach((g) => {
-      const made = g.fn(EA.rng(EA.hash(u.id + g.id)));
-      vistos.add(made.q + made.ok);
+    // Ejercicios con datos propios de esta guía; cada generador puede aportar más de uno.
+    const metaGen = gens.length ? (fijos.length ? 8 : POR_CAPITULO) : 0;
+    const orden = r.shuffle(gens);
+    for (let i = 0; out.length < metaGen && i < metaGen * 4; i++) {
+      const g = orden[i % orden.length];
+      const made = g.fn(EA.rng(EA.hash(u.id + g.id + ':' + i)));
+      const huella = made.q + made.ok + (made.fig || '');
+      const distintos = new Set(made.d.map(String));
+      distintos.delete(String(made.ok));
+      if (vistos.has(huella) || distintos.size < nOpciones - 1) continue;
+      vistos.add(huella);
       out.push(Object.assign({}, made, EA.armarOpciones(made, nOpciones, r)));
-    });
-    r.sample(fijos, 10 - nGen).forEach((base) => {
+    }
+    r.sample(fijos, POR_CAPITULO - out.length).forEach((base) => {
       if (!vistos.has(base.q + base.ok)) out.push(Object.assign({}, base, EA.armarOpciones(base, nOpciones, r)));
     });
     return r.shuffle(out);
@@ -107,17 +116,9 @@
 <p><b>${esc(EA.CONFIANZA[u.confianza])}.</b> ${esc(u.nota)}</p>
 <p>Fuente para verificar: <a href="${esc(u.fuente[1])}" rel="noopener" target="_blank">${esc(u.fuente[0])}</a> (${esc(u.fuente[1])})</p>
 <h3>Estructura</h3>${estructura()}` },
+    ...EA.guiaComun(u, porReactivo, maxTotal),
     ...(EA.temarios && EA.temarios[u.id] ? [{ id: 'temario', titulo: 'Temario', html: EA.temarios[u.id] }] : []),
-    { id: 'plan', titulo: 'Plan de estudio de 8 semanas', html: '<p>Dedica de 1.5 a 2 horas diarias, cinco o seis días por semana. Ajusta el ritmo a la fecha de tu examen.</p>' + plan() },
-    { id: 'estrategias', titulo: 'Estrategias para el día del examen', html: `
-<ul>
-<li>Tienes en promedio <b>${porReactivo} segundos por reactivo</b>. Si uno se atora, márcalo y sigue.</li>
-<li>Primera vuelta: contesta lo que sabes. Segunda: lo que requiere cálculo. Tercera: lo marcado.</li>
-<li>Lee la pregunta completa; cuidado con «NO», «EXCEPTO» y «INCORRECTA».</li>
-<li>Descarta opciones antes de decidir. Si la convocatoria no penaliza errores, no dejes nada en blanco.</li>
-<li>Revisa que la respuesta marcada corresponda al número del reactivo.</li>
-<li>La noche anterior duerme bien; lleva identificación y lo que pida tu ficha, y llega con tiempo.</li>
-</ul>` }
+    { id: 'plan', titulo: 'Plan de estudio de 8 semanas', html: '<p>Dedica de 1.5 a 2 horas diarias, cinco o seis días por semana. Ajusta el ritmo a la fecha de tu examen.</p>' + plan() }
   ];
 
   // ---------- Armado ----------
