@@ -77,6 +77,7 @@
 <p><b>${esc(EA.CONFIANZA[u.confianza])}.</b> ${esc(u.nota)}</p>
 <p>Fuente para verificar: <a href="${esc(u.fuente[1])}" rel="noopener" target="_blank">${esc(u.fuente[0])}</a> (${esc(u.fuente[1])})</p>
 <h3>Estructura</h3>${estructura()}` },
+    { id: 'esperar', titulo: 'Qué esperar del examen real', html: EA.esperar(u) },
     ...EA.guiaComun(u, porReactivo, maxTotal),
     ...(EA.temarios && EA.temarios[u.id] ? [{ id: 'temario', titulo: 'Temario', html: EA.temarios[u.id] }] : []),
     { id: 'plan', titulo: 'Plan de estudio de 8 semanas', html: '<p>Dedica de 1.5 a 2 horas diarias, cinco o seis días por semana. Ajusta el ritmo a la fecha de tu examen.</p>' + plan() }
