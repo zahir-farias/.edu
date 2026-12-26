@@ -369,3 +369,28 @@ html.dark .ea-marca.ea-resalta { color: #fff; }
 .ea-cinta::before { content: ''; position: absolute; top: -.65rem; left: 50%; width: 5.5rem; height: 1.3rem; translate: -50% 0; rotate: -2.5deg; background: rgba(255, 216, 77, .75); box-shadow: 0 1px 3px rgba(8, 21, 56, .18); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- Perfil: avatar, medallas y personalización ---------- */
+.ea-avatar { position: relative; display: inline-block; flex: none; width: var(--t); height: var(--t); }
+.ea-avatar > .cara { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; background: var(--fondo); box-shadow: inset 0 0 0 1px rgba(11, 31, 77, .2); --ea-paper: #ffffff; }
+.ea-avatar svg.ea-bolita { display: block; width: 100%; height: 100%; color: var(--cuerpo); overflow: hidden; }
+.ea-avatar.quieto svg.ea-bolita, .ea-avatar.quieto svg.ea-bolita * { animation: none; cursor: inherit; }
+.ea-avatar > .marco { position: absolute; top: -9%; left: -9%; width: 118%; height: 118%; overflow: visible; pointer-events: none; }
+.ea-medalla { width: var(--t); height: var(--t); flex: none; filter: grayscale(1); opacity: .38; }
+.ea-medalla.ganada { filter: none; opacity: 1; }
+.ea-medalla .cinta { fill: #1d4ed8; }
+.ea-medalla .disco { fill: #f5b800; }
+.ea-medalla .aro { fill: #fff3b0; }
+.ea-medalla text { fill: #0b1f4d; font-weight: 800; font-family: Inter, system-ui, sans-serif; }
+.ea-pestanas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.ea-elegir { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; padding: 0; margin: 0; }
+.ea-elegir legend { font-size: .875rem; font-weight: 700; margin-bottom: .4rem; padding: 0; }
+.ea-elegir label { position: relative; cursor: pointer; }
+.ea-elegir input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ea-elegir .opcion { display: flex; align-items: center; gap: .4rem; border: 2px solid var(--ea-line); border-radius: 999px; padding: .3rem .75rem; font-size: .8rem; font-weight: 700; transition: transform .12s var(--ea-ease), border-color .12s ease; }
+.ea-elegir .opcion.redonda { padding: .2rem; }
+.ea-elegir .muestra { display: block; width: 1.8rem; height: 1.8rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(11, 31, 77, .25); }
+.ea-elegir label:active .opcion { transform: scale(.96); }
+.ea-elegir input:checked + .opcion { border-color: var(--ea-accent); background: var(--ea-soft); }
+.ea-elegir input:focus-visible + .opcion { outline: 2px solid var(--ea-accent); outline-offset: 2px; }
+.ea-frase { font-family: 'Caveat', cursive; font-size: 1.35rem; line-height: 1.2; overflow-wrap: anywhere; }

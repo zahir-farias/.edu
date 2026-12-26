@@ -40,7 +40,25 @@
     const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 120000 }, material, 256);
     return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('');
   }
-  const publico = (u) => (u ? { id: u.id, email: u.email, nombre: u.nombre, universidad: u.universidad || '', carrera: u.carrera || '', rol: u.rol || 'alumno', expulsado: !!u.expulsado, creado: u.creado } : null);
+  // Lo que cada quien puede personalizar (con su valor inicial).
+  const PERSONAL = { pose: 'saluda', color: 'marino', fondo: 'papel', accesorio: '', marco: '', titulo: '', frase: '', destacadas: [], mostrar_universidad: false, fecha_examen: null };
+  const EDITABLES = ['nombre', 'universidad', 'carrera'].concat(Object.keys(PERSONAL));
+  const CAMPOS_PERFIL = EDITABLES.concat(['rol', 'creado', 'expulsado']).join(',');
+  const limpiar = (patch) => {
+    const c = {};
+    EDITABLES.forEach((k) => {
+      const v = patch[k];
+      if (v === undefined) return;
+      c[k] = k === 'destacadas' ? v.slice(0, 3) : k === 'mostrar_universidad' ? !!v : k === 'fecha_examen' ? v || null : String(v).trim();
+    });
+    return c;
+  };
+  const publico = (u) => {
+    if (!u) return null;
+    const p = { id: u.id, email: u.email, nombre: u.nombre, universidad: u.universidad || '', carrera: u.carrera || '', rol: u.rol || 'alumno', expulsado: !!u.expulsado, creado: u.creado };
+    Object.keys(PERSONAL).forEach((k) => { p[k] = u[k] == null ? PERSONAL[k] : u[k]; });
+    return p;
+  };
   const usuarios = () => store.get('ea_usuarios', []);
 
   const local = {
@@ -71,7 +89,7 @@
     async actualizar(patch) {
       const lista = usuarios();
       const u = lista.find((x) => x.id === usuario.id);
-      ['nombre', 'universidad', 'carrera'].forEach((k) => { if (patch[k] !== undefined) u[k] = String(patch[k]).trim(); });
+      Object.assign(u, limpiar(patch));
       store.set('ea_usuarios', lista);
       usuario = publico(u);
     },
@@ -82,7 +100,8 @@
       await local.salir();
     },
     async guardar() {},
-    async intentos() { return []; }
+    async intentos() { return []; },
+    async progreso() { return null; } // insignias y objetos solo con la base de datos
   };
 
   // Prueba de trabajo del registro: encontrar un número cuyo resumen empiece en cero.
@@ -141,7 +160,7 @@
 
   async function leerPerfil(authUser) {
     if (!authUser) { usuario = null; return; }
-    const { data } = await cliente.from('perfiles').select('nombre,universidad,carrera,rol,creado,expulsado').eq('id', authUser.id).maybeSingle();
+    const { data } = await cliente.from('perfiles').select(CAMPOS_PERFIL).eq('id', authUser.id).maybeSingle();
     const meta = authUser.user_metadata || {};
     usuario = publico(Object.assign({ id: authUser.id, email: authUser.email, nombre: meta.nombre || 'Alumno' }, data || {}));
   }
@@ -184,8 +203,7 @@
     },
     async salir() { await cliente.auth.signOut(); usuario = null; },
     async actualizar(patch) {
-      const cambios = {};
-      ['nombre', 'universidad', 'carrera'].forEach((k) => { if (patch[k] !== undefined) cambios[k] = String(patch[k]).trim(); });
+      const cambios = limpiar(patch);
       const { error } = await cliente.from('perfiles').update(cambios).eq('id', usuario.id);
       fallo(error);
       usuario = Object.assign({}, usuario, cambios);
@@ -197,6 +215,18 @@
       store.remove('ea_notas:' + usuario.id);
       await cliente.auth.signOut({ scope: 'local' });
       usuario = null;
+    },
+    async progreso() {
+      const [insignias, objetos] = await Promise.all([
+        cliente.rpc('mis_insignias'),
+        cliente.from('objetos_usuario').select('objeto_id,ganado').eq('user_id', usuario.id)
+      ]);
+      fallo(insignias.error);
+      fallo(objetos.error);
+      return {
+        insignias: insignias.data.map((i) => ({ id: i.insignia, valor: i.valor, meta: i.meta, ganada: i.ganada })),
+        objetos: objetos.data.map((o) => o.objeto_id)
+      };
     },
     async guardar(i) {
       const { error } = await cliente.from('intentos').insert({
@@ -237,6 +267,9 @@
   db.salir = async () => { await db.listo(); await impl.salir(); avisar(); };
   db.actualizarPerfil = async (p) => { await db.listo(); exigir(); await impl.actualizar(p); avisar(); };
   db.eliminarCuenta = async () => { await db.listo(); exigir(); await impl.eliminar(); avisar(); };
+
+  /* Avance de insignias y objetos conseguidos; null si no hay base de datos o sesión. */
+  db.progreso = async () => { await db.listo(); return usuario && (!nube || cliente) ? impl.progreso() : null; };
 
   /* El historial siempre se guarda en el dispositivo; con sesión iniciada en la nube, además en la base de datos. */
   db.guardarIntento = async (intento) => {
