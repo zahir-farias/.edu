@@ -40,7 +40,7 @@
     const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 120000 }, material, 256);
     return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('');
   }
-  const publico = (u) => (u ? { id: u.id, email: u.email, nombre: u.nombre, universidad: u.universidad || '', carrera: u.carrera || '', rol: u.rol || 'alumno', creado: u.creado } : null);
+  const publico = (u) => (u ? { id: u.id, email: u.email, nombre: u.nombre, universidad: u.universidad || '', carrera: u.carrera || '', rol: u.rol || 'alumno', expulsado: !!u.expulsado, creado: u.creado } : null);
   const usuarios = () => store.get('ea_usuarios', []);
 
   const local = {
@@ -84,6 +84,17 @@
     async intentos() { return []; }
   };
 
+  // Prueba de trabajo del registro: encontrar un número cuyo resumen empiece en cero.
+  async function resolver(reto, bits) {
+    const texto = new TextEncoder();
+    for (let base = 0; base < 4e6; base += 256) {
+      const lote = await Promise.all(Array.from({ length: 256 }, (_, i) => crypto.subtle.digest('SHA-256', texto.encode(reto + ':' + (base + i)))));
+      const i = lote.findIndex((r) => new DataView(r).getUint32(0) >>> (32 - bits) === 0);
+      if (i >= 0) return base + i;
+    }
+    throw new Error('No se pudo verificar el formulario. Recarga la página.');
+  }
+
   // ---------- Modo nube (Supabase) ----------
   const cargar = (src) => new Promise((ok, mal) => {
     const s = document.createElement('script');
@@ -98,9 +109,38 @@
     throw new Error(t ? t[1] : m);
   };
 
+  let reto = null; // promesa con el reto ya resuelto para el próximo registro
+  async function pedirReto() {
+    const { data, error } = await cliente.functions.invoke('registro', { body: { accion: 'reto' } });
+    if (error) {
+      if (error.context && error.context.status === 404) return null; // proyecto sin la función
+      throw new Error('No se pudo conectar con el registro. Intenta más tarde.');
+    }
+    const recibido = Date.now();
+    return { reto: data.reto, nonce: await resolver(data.reto, data.dificultad), recibido };
+  }
+
+  async function altaConFuncion(datos, reintento) {
+    const actual = reto || pedirReto();
+    reto = null; // cada reto sirve una sola vez
+    const r = await actual;
+    if (!r) return false;
+    const falta = 3500 - (Date.now() - r.recibido);
+    if (falta > 0) await new Promise((ok) => setTimeout(ok, falta));
+    const { error } = await cliente.functions.invoke('registro', {
+      body: { email: limpiarCorreo(datos.email), password: datos.password, nombre: datos.nombre.trim(), universidad: datos.universidad || '', carrera: datos.carrera || '', referencia: datos.referencia || '', reto: r.reto, nonce: r.nonce }
+    });
+    if (!error) return true;
+    const respuesta = error.context;
+    const cuerpo = respuesta && respuesta.json ? await respuesta.json().catch(() => null) : null;
+    if (cuerpo && cuerpo.codigo === 'reto' && !reintento) return altaConFuncion(datos, true);
+    remoto.preparar();
+    throw new Error((cuerpo && cuerpo.error) || 'No se pudo crear la cuenta. Intenta más tarde.');
+  }
+
   async function leerPerfil(authUser) {
     if (!authUser) { usuario = null; return; }
-    const { data } = await cliente.from('perfiles').select('nombre,universidad,carrera,rol,creado').eq('id', authUser.id).maybeSingle();
+    const { data } = await cliente.from('perfiles').select('nombre,universidad,carrera,rol,creado,expulsado').eq('id', authUser.id).maybeSingle();
     const meta = authUser.user_metadata || {};
     usuario = publico(Object.assign({ id: authUser.id, email: authUser.email, nombre: meta.nombre || 'Alumno' }, data || {}));
   }
@@ -116,20 +156,17 @@
         else if (evento === 'SIGNED_IN' && (!usuario || usuario.id !== sesion.user.id)) setTimeout(() => leerPerfil(sesion.user).then(avisar), 0);
       });
     },
+    preparar() {
+      if (reto) return;
+      reto = pedirReto();
+      reto.catch(() => { reto = null; });
+    },
     async registrar(datos) {
       validar(datos);
       // Alta por la función "registro" (sin correo de confirmación). Si el proyecto no la tiene, registro normal.
-      const alta = await cliente.functions.invoke('registro', {
-        body: { email: limpiarCorreo(datos.email), password: datos.password, nombre: datos.nombre.trim(), universidad: datos.universidad || '', carrera: datos.carrera || '' }
-      });
-      if (!alta.error) {
+      if (await altaConFuncion(datos)) {
         await remoto.entrar(datos.email, datos.password);
         return { confirmarCorreo: false };
-      }
-      const respuesta = alta.error.context;
-      if (!respuesta || respuesta.status !== 404) {
-        const cuerpo = respuesta && respuesta.json ? await respuesta.json().catch(() => null) : null;
-        throw new Error((cuerpo && cuerpo.error) || 'No se pudo crear la cuenta. Intenta más tarde.');
       }
       const { data, error } = await cliente.auth.signUp({
         email: limpiarCorreo(datos.email), password: datos.password,
@@ -192,6 +229,8 @@
   const disponible = () => { if (nube && !cliente) throw new Error(db.error || 'La base de datos no está disponible.'); };
 
   db.registrar = async (d) => { await db.listo(); disponible(); const r = await impl.registrar(d); avisar(); return r; };
+  // Al abrir el formulario de registro se va resolviendo el reto anti-bots.
+  db.prepararRegistro = async () => { await db.listo(); if (nube && cliente) impl.preparar(); };
   db.entrar = async (e, p) => { await db.listo(); disponible(); await impl.entrar(e, p); avisar(); };
   db.salir = async () => { await db.listo(); await impl.salir(); avisar(); };
   db.actualizarPerfil = async (p) => { await db.listo(); exigir(); await impl.actualizar(p); avisar(); };

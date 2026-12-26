@@ -81,6 +81,14 @@ create table if not exists public.bloqueos (
   primary key (user_id, bloqueado)
 );
 
+-- Moderación: expulsiones y mensajes ocultos por reportes.
+alter table public.perfiles add column if not exists expulsado boolean not null default false;
+alter table public.mensajes add column if not exists oculto boolean not null default false;
+create table if not exists public.mensajes_ocultos (
+  mensaje_id bigint primary key references public.mensajes (id) on delete cascade,
+  contenido text not null
+);
+
 -- Filtro de palabras (como las reglas de AutoMod). Edítalo desde el Table Editor.
 create table if not exists public.palabras_bloqueadas (palabra text primary key);
 insert into public.palabras_bloqueadas (palabra) values
@@ -92,6 +100,16 @@ on conflict do nothing;
 create or replace function public.es_mod() returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.perfiles where id = auth.uid() and rol in ('moderador', 'admin'));
+$$;
+
+create or replace function public.esta_expulsado() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.perfiles where id = auth.uid() and expulsado);
+$$;
+
+create or replace function public.tiene_enlace(t text) returns boolean
+language sql immutable set search_path = '' as $$
+  select t ~* '(https?://|www\.|[a-z0-9-]+\.(com|net|org|mx|io|ly|me|xyz|info|top|link|click|site|online|shop)\M)';
 $$;
 
 create or replace function public.crear_perfil() returns trigger
@@ -154,6 +172,9 @@ begin
   if p.id is null then
     raise exception 'Inicia sesión para escribir.';
   end if;
+  if p.expulsado then
+    raise exception 'Tu acceso a la comunidad fue suspendido.';
+  end if;
   if p.silenciado_hasta > now() then
     raise exception 'Estás silenciado temporalmente por moderación.';
   end if;
@@ -163,6 +184,22 @@ begin
   -- Antispam: hasta 6 mensajes cada 10 segundos.
   if (select count(*) from public.mensajes m where m.user_id = p.id and m.creado > now() - interval '10 seconds') >= 6 then
     raise exception 'Vas muy rápido. Espera unos segundos.';
+  end if;
+  if p.rol = 'alumno' then
+    -- Cuentas del primer día: sin enlaces y a un ritmo menor.
+    if p.creado > now() - interval '24 hours' then
+      if public.tiene_enlace(new.contenido) then
+        raise exception 'Las cuentas nuevas no pueden compartir enlaces durante el primer día.';
+      end if;
+      if (select count(*) from public.mensajes m where m.user_id = p.id and m.creado > now() - interval '1 minute') >= 8 then
+        raise exception 'Tu cuenta es nueva: espera un minuto antes de seguir escribiendo.';
+      end if;
+    end if;
+    if char_length(trim(new.contenido)) >= 15 and exists (
+      select 1 from public.mensajes m where m.user_id = p.id and m.creado > now() - interval '10 minutes'
+        and lower(trim(m.contenido)) = lower(trim(new.contenido))) then
+      raise exception 'Ya enviaste ese mensaje.';
+    end if;
   end if;
   perform public.revisar_texto(new.contenido);
   if new.respuesta_a is not null and not exists (
@@ -176,6 +213,7 @@ begin
   new.creado := now();
   new.editado := null;
   new.borrado := false;
+  new.oculto := false;
   return new;
 end $$;
 
@@ -186,6 +224,10 @@ create trigger antes_de_publicar before insert on public.mensajes
 create or replace function public.antes_de_editar() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
+  -- Ocultar, restaurar o expulsar lo marcan las funciones de moderación.
+  if current_setting('ea.interno', true) = '1' then
+    return new;
+  end if;
   -- Cambios internos del servidor (p. ej. al borrar un mensaje citado).
   if new.contenido is not distinct from old.contenido and new.borrado = old.borrado then
     return new;
@@ -195,7 +237,12 @@ begin
   end if;
   if new.borrado then
     new.contenido := '';
+    new.oculto := false;
+    delete from public.mensajes_ocultos where mensaje_id = old.id;
     return new;
+  end if;
+  if old.oculto then
+    raise exception 'Este mensaje está en revisión.';
   end if;
   if old.user_id is distinct from auth.uid() then
     raise exception 'Solo el autor puede editar su mensaje.';
@@ -204,6 +251,10 @@ begin
     raise exception 'Estás silenciado temporalmente por moderación.';
   end if;
   perform public.revisar_texto(new.contenido);
+  if public.tiene_enlace(new.contenido) and exists (
+    select 1 from public.perfiles where id = auth.uid() and rol = 'alumno' and creado > now() - interval '24 hours') then
+    raise exception 'Las cuentas nuevas no pueden compartir enlaces durante el primer día.';
+  end if;
   new.editado := now();
   return new;
 end $$;
@@ -211,6 +262,89 @@ end $$;
 drop trigger if exists antes_de_editar on public.mensajes;
 create trigger antes_de_editar before update on public.mensajes
   for each row execute function public.antes_de_editar();
+
+-- Hasta 10 reportes por hora por persona.
+create or replace function public.antes_de_reportar() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.reportes r where r.reporta = auth.uid() and r.creado > now() - interval '1 hour') >= 10 then
+    raise exception 'Ya enviaste muchos reportes. Intenta más tarde.';
+  end if;
+  new.creado := now();
+  new.resuelto := false;
+  return new;
+end $$;
+
+drop trigger if exists antes_de_reportar on public.reportes;
+create trigger antes_de_reportar before insert on public.reportes
+  for each row execute function public.antes_de_reportar();
+
+-- Con reportes de 3 cuentas (de más de un día), el mensaje se oculta hasta que moderación lo revise.
+create or replace function public.tras_reportar() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  m public.mensajes;
+begin
+  select * into m from public.mensajes where id = new.mensaje_id;
+  if m.id is null or m.borrado or m.oculto or m.autor_rol <> 'alumno' then
+    return null;
+  end if;
+  if (select count(*) from public.reportes r join public.perfiles p on p.id = r.reporta
+      where r.mensaje_id = m.id and not r.resuelto and p.creado < now() - interval '1 day') >= 3 then
+    insert into public.mensajes_ocultos (mensaje_id, contenido) values (m.id, m.contenido) on conflict do nothing;
+    perform set_config('ea.interno', '1', true);
+    update public.mensajes set oculto = true, contenido = '' where id = m.id;
+    perform set_config('ea.interno', '', true);
+  end if;
+  return null;
+end $$;
+
+drop trigger if exists tras_reportar on public.reportes;
+create trigger tras_reportar after insert on public.reportes
+  for each row execute function public.tras_reportar();
+
+-- Descartar un reporte: el mensaje vuelve a verse.
+create or replace function public.restaurar(mensaje bigint) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.es_mod() then
+    raise exception 'Solo moderación.';
+  end if;
+  perform set_config('ea.interno', '1', true);
+  update public.mensajes m set contenido = o.contenido, oculto = false
+    from public.mensajes_ocultos o where m.id = mensaje and o.mensaje_id = m.id;
+  perform set_config('ea.interno', '', true);
+  delete from public.mensajes_ocultos where mensaje_id = mensaje;
+  update public.reportes set resuelto = true where mensaje_id = mensaje;
+end $$;
+
+-- Expulsar: deja de ver y de escribir en la comunidad, y se borra lo que publicó.
+create or replace function public.expulsar(usuario uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.es_mod() then
+    raise exception 'Solo moderación.';
+  end if;
+  update public.perfiles set expulsado = true where id = usuario and rol = 'alumno';
+  if not found then
+    raise exception 'Solo se puede expulsar a un alumno.';
+  end if;
+  delete from public.mensajes_ocultos where mensaje_id in (select id from public.mensajes where user_id = usuario);
+  perform set_config('ea.interno', '1', true);
+  update public.mensajes set borrado = true, oculto = false, contenido = '' where user_id = usuario and not borrado;
+  perform set_config('ea.interno', '', true);
+  delete from public.reacciones where user_id = usuario;
+  update public.reportes set resuelto = true where mensaje_id in (select id from public.mensajes where user_id = usuario);
+end $$;
+
+create or replace function public.readmitir(usuario uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.es_mod() then
+    raise exception 'Solo moderación.';
+  end if;
+  update public.perfiles set expulsado = false where id = usuario;
+end $$;
 
 create or replace function public.silenciar(usuario uuid, minutos int) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -235,6 +369,12 @@ end $$;
 -- Las funciones de los disparadores no se llaman desde fuera.
 revoke execute on function public.crear_perfil(), public.recortar_intentos(), public.antes_de_publicar(), public.antes_de_editar()
   from public, anon, authenticated;
+revoke execute on function public.antes_de_reportar(), public.tras_reportar(), public.tiene_enlace(text)
+  from public, anon, authenticated;
+revoke execute on function public.esta_expulsado(), public.restaurar(bigint), public.expulsar(uuid), public.readmitir(uuid)
+  from public, anon;
+grant execute on function public.esta_expulsado(), public.restaurar(bigint), public.expulsar(uuid), public.readmitir(uuid)
+  to authenticated;
 revoke execute on function public.es_mod() from public, anon;
 grant execute on function public.es_mod() to authenticated;
 revoke execute on function public.eliminar_mi_cuenta() from public, anon;
@@ -252,6 +392,11 @@ alter table public.reacciones enable row level security;
 alter table public.reportes enable row level security;
 alter table public.bloqueos enable row level security;
 alter table public.palabras_bloqueadas enable row level security;
+alter table public.mensajes_ocultos enable row level security;
+revoke all on public.mensajes_ocultos from anon, authenticated;
+grant select on public.mensajes_ocultos to authenticated;
+drop policy if exists ocultos_mod on public.mensajes_ocultos;
+create policy ocultos_mod on public.mensajes_ocultos for select to authenticated using (public.es_mod());
 
 revoke all on public.perfiles, public.intentos, public.canales, public.mensajes,
   public.reacciones, public.reportes, public.bloqueos, public.palabras_bloqueadas from anon, authenticated;
@@ -285,7 +430,7 @@ create policy canales_admin on public.canales for all to authenticated
   with check (exists (select 1 from public.perfiles where id = auth.uid() and rol = 'admin'));
 
 drop policy if exists mensajes_ver on public.mensajes;
-create policy mensajes_ver on public.mensajes for select to authenticated using (true);
+create policy mensajes_ver on public.mensajes for select to authenticated using (not public.esta_expulsado());
 drop policy if exists mensajes_crear on public.mensajes;
 create policy mensajes_crear on public.mensajes for insert to authenticated with check (user_id = auth.uid());
 drop policy if exists mensajes_editar on public.mensajes;
@@ -293,14 +438,14 @@ create policy mensajes_editar on public.mensajes for update to authenticated
   using (user_id = auth.uid() or public.es_mod()) with check (user_id = auth.uid() or public.es_mod());
 
 drop policy if exists reacciones_ver on public.reacciones;
-create policy reacciones_ver on public.reacciones for select to authenticated using (true);
+create policy reacciones_ver on public.reacciones for select to authenticated using (not public.esta_expulsado());
 drop policy if exists reacciones_crear on public.reacciones;
-create policy reacciones_crear on public.reacciones for insert to authenticated with check (user_id = auth.uid());
+create policy reacciones_crear on public.reacciones for insert to authenticated with check (user_id = auth.uid() and not public.esta_expulsado());
 drop policy if exists reacciones_quitar on public.reacciones;
 create policy reacciones_quitar on public.reacciones for delete to authenticated using (user_id = auth.uid());
 
 drop policy if exists reportes_crear on public.reportes;
-create policy reportes_crear on public.reportes for insert to authenticated with check (reporta = auth.uid());
+create policy reportes_crear on public.reportes for insert to authenticated with check (reporta = auth.uid() and not public.esta_expulsado());
 drop policy if exists reportes_ver on public.reportes;
 create policy reportes_ver on public.reportes for select to authenticated using (public.es_mod());
 drop policy if exists reportes_resolver on public.reportes;
@@ -321,20 +466,31 @@ create table if not exists public.registros_recientes (
 alter table public.registros_recientes enable row level security;
 revoke all on public.registros_recientes from anon, authenticated;
 
+-- Cada reto anti-bots sirve para una sola alta.
+alter table public.registros_recientes add column if not exists reto text;
+create unique index if not exists registros_reto on public.registros_recientes (reto);
+
 -- Hasta 20 altas por hora desde un mismo origen (una escuela comparte red) y 300 en total.
-create or replace function public.permitir_registro(p_origen text) returns boolean
+drop function if exists public.permitir_registro(text);
+create or replace function public.permitir_registro(p_origen text, p_reto text) returns text
 language plpgsql security definer set search_path = '' as $$
 begin
   delete from public.registros_recientes where creado < now() - interval '1 day';
+  if exists (select 1 from public.registros_recientes where reto = p_reto) then
+    return 'reto';
+  end if;
   if (select count(*) from public.registros_recientes where origen = p_origen and creado > now() - interval '1 hour') >= 20
      or (select count(*) from public.registros_recientes where creado > now() - interval '1 hour') >= 300 then
-    return false;
+    return 'limite';
   end if;
-  insert into public.registros_recientes (origen) values (p_origen);
-  return true;
+  insert into public.registros_recientes (origen, reto) values (p_origen, p_reto) on conflict (reto) do nothing;
+  if not found then
+    return 'reto';
+  end if;
+  return 'ok';
 end $$;
-revoke execute on function public.permitir_registro(text) from public, anon, authenticated;
-grant execute on function public.permitir_registro(text) to service_role;
+revoke execute on function public.permitir_registro(text, text) from public, anon, authenticated;
+grant execute on function public.permitir_registro(text, text) to service_role;
 
 -- ---------- Canales iniciales ----------
 insert into public.canales (id, categoria, nombre, tema, tipo, orden) values
@@ -376,9 +532,9 @@ begin
   if to_regclass('realtime.messages') is not null then
     drop policy if exists comunidad_leer on realtime.messages;
     create policy comunidad_leer on realtime.messages for select to authenticated
-      using ((select realtime.topic()) = 'comunidad');
+      using ((select realtime.topic()) = 'comunidad' and not public.esta_expulsado());
     drop policy if exists comunidad_escribir on realtime.messages;
     create policy comunidad_escribir on realtime.messages for insert to authenticated
-      with check ((select realtime.topic()) = 'comunidad');
+      with check ((select realtime.topic()) = 'comunidad' and not public.esta_expulsado());
   end if;
 end $$;

@@ -136,7 +136,7 @@
     });
     const reacciones = Object.entries(cuenta).map(([e, c]) => `<button type="button" class="reaccion ${c.mia ? 'mia' : ''}" data-accion="reaccionar" data-emoji="${esc(e)}" aria-pressed="${c.mia}" aria-label="${esc(e)} ${c.n}">${esc(e)} ${c.n}</button>`).join('');
     const cita = m.respuesta_a ? `<p class="cita ea-muted"><span class="material-symbols-outlined">reply</span>${m.cita ? '<b>' + esc(m.cita.autor) + '</b> ' + (m.cita.borrado ? '<i>mensaje eliminado</i>' : esc(m.cita.contenido.replace(/\*\*|`/g, '').slice(0, 90))) : '<i>mensaje no disponible</i>'}</p>` : '';
-    const cuerpo = m.borrado ? '<i class="ea-muted">Mensaje eliminado</i>' : formato(m.contenido) + (m.editado ? ' <small class="ea-muted">(editado)</small>' : '');
+    const cuerpo = m.borrado ? '<i class="ea-muted">Mensaje eliminado</i>' : m.oculto ? '<i class="ea-muted">Mensaje oculto por varios reportes, en revisión.</i>' : formato(m.contenido) + (m.editado ? ' <small class="ea-muted">(editado)</small>' : '');
 
     return separador + `
       <article class="msg ${seguido ? 'seguido' : ''}" data-id="${m.id}" tabindex="0">
@@ -267,7 +267,7 @@
       <div class="botones">
         <button class="ea-btn ea-btn-sm" value="mencionar">Mencionar</button>
         <button class="ea-btn ea-btn-ghost ea-btn-sm" value="bloquear">${bloqueado ? 'Desbloquear' : 'Bloquear'}</button>
-        ${esMod() ? '<button class="ea-btn ea-btn-ghost ea-btn-sm" value="10">Silenciar 10 min</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="1440">Silenciar 24 h</button>' : ''}
+        ${esMod() ? '<button class="ea-btn ea-btn-ghost ea-btn-sm" value="10">Silenciar 10 min</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="1440">Silenciar 24 h</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="expulsar">Expulsar</button>' : ''}
         ${cerrarBtn}
       </div>`, async (v) => {
       if (v === 'mencionar') {
@@ -277,22 +277,42 @@
         await datos.bloquear(id, bloqueado);
         bloqueado ? bloqueados.delete(id) : bloqueados.add(id);
         pintaHilo();
+      } else if (v === 'expulsar') {
+        setTimeout(() => confirmarExpulsion(id, nombre), 0);
       } else {
         await datos.silenciar(id, Number(v));
       }
     });
   }
 
+  function confirmarExpulsion(id, nombre) {
+    dialogo(`<h2>¿Expulsar a ${esc(nombre)}?</h2><p class="ea-muted">Dejará de ver y escribir en la comunidad y se borrarán todos sus mensajes. Puedes readmitirle desde los reportes, pero los mensajes no vuelven.</p><div class="botones"><button class="ea-btn ea-btn-sm" value="si">Expulsar y borrar</button>${cerrarBtn}</div>`, async () => {
+      await datos.expulsar(id);
+      await recargar();
+    });
+  }
+
   async function verReportes() {
     let lista = [];
-    if (!(await intentar(async () => { lista = await datos.reportes(); }))) return;
+    let fuera = [];
+    if (!(await intentar(async () => { [lista, fuera] = await Promise.all([datos.reportes(), datos.expulsados()]); }))) return;
     dialogo(`<h2>Reportes pendientes</h2>${lista.length ? lista.map((r) => `
-      <div class="reporte"><p><b>${esc(r.autor)}</b> en #${esc(r.canal_id)}</p><p>${r.borrado ? '<i>eliminado</i>' : esc(r.contenido)}</p><p class="ea-muted">Motivo: ${esc(r.motivo || 'sin especificar')}</p>
-      <div class="botones"><button class="ea-btn ea-btn-sm" value="borrar:${r.id}:${r.mensaje_id}">Eliminar mensaje</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="resolver:${r.id}">Descartar</button></div></div>`).join('') : '<p class="ea-muted">No hay reportes.</p>'}
+      <div class="reporte"><p><b>${esc(r.autor)}</b> en #${esc(r.canal_id)}${r.oculto ? ' <span class="ea-chip">oculto</span>' : ''}</p><p>${r.borrado ? '<i>eliminado</i>' : esc(r.contenido)}</p><p class="ea-muted">Motivo: ${esc(r.motivo || 'sin especificar')}</p>
+      <div class="botones"><button class="ea-btn ea-btn-sm" value="borrar:${r.mensaje_id}">Eliminar mensaje</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="resolver:${r.mensaje_id}">Descartar</button><button class="ea-btn ea-btn-ghost ea-btn-sm" value="expulsar:${esc(r.user_id)}">Expulsar autor</button></div></div>`).join('') : '<p class="ea-muted">No hay reportes.</p>'}
+      ${fuera.length ? `<h2>Expulsados</h2>${fuera.map((p) => `<div class="reporte"><p><b>${esc(p.nombre)}</b></p><div class="botones"><button class="ea-btn ea-btn-ghost ea-btn-sm" value="readmitir:${esc(p.id)}">Readmitir</button></div></div>`).join('')}` : ''}
       <div class="botones">${cerrarBtn}</div>`, async (v) => {
-      const [accion, id, msg] = v.split(':');
-      if (accion === 'borrar') await datos.borrar(Number(msg));
-      await datos.resolver(Number(id));
+      const [accion, dato] = v.split(':');
+      if (accion === 'expulsar') {
+        const r = lista.find((x) => x.user_id === dato);
+        setTimeout(() => confirmarExpulsion(dato, r.autor), 0);
+        return;
+      }
+      if (accion === 'readmitir') await datos.readmitir(dato);
+      else {
+        if (accion === 'borrar') await datos.borrar(Number(dato));
+        await datos.resolver(Number(dato));
+      }
+      await recargar();
       setTimeout(verReportes, 0);
     });
   }
@@ -474,6 +494,10 @@
     datos?.desconectar();
     datos = null;
     if (!u) { puerta(); return; }
+    if (u.expulsado) {
+      app.innerHTML = '<div class="puerta ea-card"><h1 class="ea-serif text-4xl font-semibold mb-2">Comunidad</h1><p>Tu acceso a la comunidad fue suspendido por moderación. Tus simuladores, guías e historial siguen disponibles.</p></div>';
+      return;
+    }
     try {
       datos = EA.chatDatos();
       esqueleto();

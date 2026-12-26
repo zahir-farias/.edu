@@ -117,6 +117,9 @@
       },
       async reportes() { return []; },
       async resolver() {},
+      async expulsados() { return []; },
+      async expulsar() { throw new Error('Expulsar solo funciona con la base de datos en la nube.'); },
+      async readmitir() {},
       async silenciar() { throw new Error('Silenciar solo funciona con la base de datos en la nube.'); },
       escribiendo(canal) { if (tubo) tubo.postMessage({ tipo: 'escribiendo', canal, id: yo().id, nombre: yo().nombre }); },
       conectar(oyentes) {
@@ -143,7 +146,7 @@
       if (error) throw new Error(/violates row-level|permission denied/i.test(error.message) ? 'No tienes permiso para hacer eso.' : error.message);
       return data;
     };
-    const CAMPOS = 'id,canal_id,user_id,autor,autor_rol,contenido,respuesta_a,creado,editado,borrado';
+    const CAMPOS = 'id,canal_id,user_id,autor,autor_rol,contenido,respuesta_a,creado,editado,borrado,oculto';
 
     return {
       prueba: false,
@@ -190,10 +193,19 @@
         }
       },
       async reportes() {
-        const data = ok(await sb.from('reportes').select('id,motivo,creado,mensaje_id,mensajes(autor,user_id,contenido,canal_id,borrado)').eq('resuelto', false).order('creado').limit(50));
-        return data.map((r) => Object.assign({ id: r.id, motivo: r.motivo, mensaje_id: r.mensaje_id }, r.mensajes));
+        const data = ok(await sb.from('reportes').select('id,motivo,creado,mensaje_id,mensajes(autor,user_id,contenido,canal_id,borrado,oculto)').eq('resuelto', false).order('creado').limit(50));
+        const ocultos = data.filter((r) => r.mensajes.oculto).map((r) => r.mensaje_id);
+        const originales = ocultos.length ? ok(await sb.from('mensajes_ocultos').select('mensaje_id,contenido').in('mensaje_id', ocultos)) : [];
+        return data.map((r) => {
+          const o = originales.find((x) => x.mensaje_id === r.mensaje_id);
+          return Object.assign({ id: r.id, motivo: r.motivo, mensaje_id: r.mensaje_id }, r.mensajes, o ? { contenido: o.contenido } : null);
+        });
       },
-      async resolver(id) { ok(await sb.from('reportes').update({ resuelto: true }).eq('id', id)); },
+      // Descartar un reporte devuelve el mensaje a la vista si estaba oculto.
+      async resolver(mensajeId) { ok(await sb.rpc('restaurar', { mensaje: mensajeId })); },
+      async expulsados() { return ok(await sb.from('perfiles').select('id,nombre').eq('expulsado', true).order('nombre')); },
+      async expulsar(usuario) { ok(await sb.rpc('expulsar', { usuario })); },
+      async readmitir(usuario) { ok(await sb.rpc('readmitir', { usuario })); },
       async silenciar(usuario, minutos) { ok(await sb.rpc('silenciar', { usuario, minutos })); },
       escribiendo(canal) { sala?.send({ type: 'broadcast', event: 'escribiendo', payload: { canal, id: yo().id, nombre: yo().nombre } }); },
       conectar(oyentes) {

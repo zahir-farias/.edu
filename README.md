@@ -21,6 +21,7 @@ Para montar otro proyecto:
 2. En **SQL Editor**, pega y ejecuta `supabase/schema.sql`.
 3. Copia la URL del proyecto y la clave **anon** en `assets/js/config.js`. Nunca uses la clave `service_role`.
 4. Publica la función `supabase/functions/registro` (con **Verify JWT** desactivado). Da de alta a los alumnos sin correo de confirmación, porque el correo que trae Supabase solo envía a los miembros de tu equipo. Cuando tengas un servidor de correo propio (SMTP), bórrala y el sitio volverá a pedir confirmación.
+   Deja **Confirm email** activado: así nadie puede saltarse los filtros de la función creando cuentas directamente en Supabase. Al configurar SMTP, activa también el captcha de Supabase (Turnstile) antes de abrir el registro normal.
    En **Authentication → URL Configuration**, pon la dirección de tu sitio como *Site URL*.
 5. Crea tu cuenta en el sitio y hazte administrador con la instrucción que está al inicio de `supabase/schema.sql`.
 
@@ -30,6 +31,13 @@ El plan gratuito pausa los proyectos sin actividad y tiene límites de correos d
 
 - El aviso de privacidad (`cuenta.html`) necesita nombrar a una persona o entidad responsable y un medio de contacto.
 - La comunidad tiene menores de edad: asigna moderadores y revisa los reportes.
+
+### Seguridad incluida
+- Registro: campo trampa, prueba de trabajo de un solo uso, límite por hora y rechazo de contraseñas filtradas.
+- Cuentas nuevas (24 horas): sin enlaces y con menos mensajes por minuto. Nadie puede repetir el mismo texto.
+- Moderación: silenciar, expulsar (borra sus mensajes) y ocultar automático con 3 reportes de cuentas de más de un día.
+- `vercel.json` define las cabeceras de seguridad. Si cambias de proyecto de Supabase, cambia ahí su dirección.
+- Activa la verificación en dos pasos en Supabase, GitHub y Vercel.
 
 ## Contenido
 

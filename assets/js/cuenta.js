@@ -33,12 +33,14 @@
           ${registro ? `
           <label class="block text-sm font-bold" for="universidad">¿A qué universidad quieres entrar?<select id="universidad" name="universidad" class="ea-input mt-1 font-normal">${opciones('')}</select></label>
           ${campo('carrera', 'Carrera (opcional)', 'maxlength="80"')}
+          <div class="sr-only" aria-hidden="true"><label>No llenes este campo<input type="text" name="referencia" tabindex="-1" autocomplete="off"></label></div>
           <label class="flex gap-2 text-sm"><input type="checkbox" name="edad" required class="mt-1">Tengo 13 años o más y, si soy menor de edad, tengo permiso de mi madre, padre o tutor.</label>
           <label class="flex gap-2 text-sm"><input type="checkbox" name="privacidad" required class="mt-1"><span>Leí y acepto el <a class="underline" href="#privacidad">aviso de privacidad</a>.</span></label>` : ''}
           <p id="mensaje" class="text-sm" role="alert"></p>
           <button class="ea-btn w-full" type="submit">${registro ? 'Crear mi cuenta' : 'Entrar'}</button>
         </form>
       </div>`;
+    if (registro) db.prepararRegistro().catch(() => {});
   }
 
   function panel(u) {
