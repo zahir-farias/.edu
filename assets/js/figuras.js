@@ -354,10 +354,10 @@
 
   // Línea de tiempo: eventos [{a: año, t: texto}]
   F.lineaTiempo = function (eventos) {
-    const W = 560, n = eventos.length, gap = (W - 60) / Math.max(1, n - 1);
+    const W = 640, n = eventos.length, gap = (W - 144) / Math.max(1, n - 1);
     let s = F.arrow(10, 60, W - 8, 60);
     eventos.forEach((e, i) => {
-      const x = 30 + i * gap;
+      const x = 72 + i * gap;
       s += C(x, 60, 5, { fill: COLORS[0], color: COLORS[0] }) + L(x, 60, x, i % 2 ? 80 : 40) + T(x, i % 2 ? 96 : 32, e.a, { bold: true, size: 12 }) +
         T(x, i % 2 ? 112 : 18, e.t, { size: 10.5 });
     });

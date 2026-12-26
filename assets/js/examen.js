@@ -40,6 +40,8 @@
     return { o: opts, c: opts.indexOf(String(base.ok)) };
   }
 
+  EA.armarOpciones = buildOptions;
+
   function finish(base, nOptions, r, extra) {
     const built = buildOptions(base, nOptions, r);
     return Object.assign(
