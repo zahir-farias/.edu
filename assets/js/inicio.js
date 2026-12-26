@@ -9,6 +9,21 @@
   tira.innerHTML = fichas;
   document.getElementById('total-unis').textContent = EA.universidades.length;
 
+  document.querySelector('[data-abrir-apuntes]').addEventListener('click', () => EA.apuntes?.abrir());
+
+  // Compartir: el menú del teléfono si existe; si no, se copia la dirección.
+  document.querySelector('[data-compartir]').addEventListener('click', async (e) => {
+    const boton = e.currentTarget;
+    const url = location.origin + location.pathname.replace(/index\.html$/, '');
+    try {
+      if (navigator.share) { await navigator.share({ title: 'EstudiandoAndo', text: 'Simuladores y guías gratis para el examen de admisión', url }); return; }
+      await navigator.clipboard.writeText(url);
+      boton.textContent = 'Dirección copiada';
+    } catch (err) {
+      if (err && err.name !== 'AbortError') boton.textContent = 'Copia la dirección de arriba';
+    }
+  });
+
   const aviso = document.getElementById('ejemplo-respuesta');
   document.querySelectorAll('[data-ejemplo]').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('[data-ejemplo]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));

@@ -93,7 +93,7 @@
     caps.map((m) => '<li data-li="' + m + '"><a href="#c-' + m + '">' + esc(titulo(m)) + '</a></li>').join('');
 
   const portada = `
-          <p class="marca">EstudiandoAndo</p>
+          <p class="ea-logo marca">${EA.logotipo ? EA.logotipo() : 'EstudiandoAndo'}</p>
           <p class="sigla">${esc(u.sigla)}</p>
           <h1>Guía de estudio ${EDICION}</h1>
           <p>${esc(u.nombre)} · ${esc(u.examen)}</p>
@@ -182,7 +182,7 @@
     const inicio = ancla() ? { sec: ancla(), col: 0 } : EA.store.get(MARCA, null);
     libro = EA.libro3d(visor, {
       secciones, inicio, alCambiar,
-      portada: portada + '<div class="l3-mascota">' + EA.mascota('saluda') + '</div><p class="l3-abrir">Toca para abrir</p>',
+      portada: portada + '<p class="l3-abrir">Toca para abrir</p>',
       contra: '<div class="l3-mascota">' + EA.mascota('lee') + '</div><p class="sigla-chica">Mucho éxito</p><p>Ahora ponlo a prueba en el simulador de ' + esc(u.sigla) + '.</p><p><a class="ea-btn ea-btn-sm l3-boton" href="simulador.html?u=' + u.id + '">Ir al simulador</a></p>'
     });
   }

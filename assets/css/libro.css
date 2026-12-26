@@ -24,7 +24,7 @@
 /* En pantalla solo se dibujan los capítulos cercanos a la vista: el libro largo no traba el teléfono. */
 @media screen { .capitulo { content-visibility: auto; contain-intrinsic-size: auto 1200px; } }
 .capitulo .sobre { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ea-muted); margin: 0; }
-.capitulo h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; line-height: 1.15; margin: .25rem 0 1rem; }
+.capitulo h2 { font-family: 'Caveat', 'Cormorant Garamond', cursive; font-size: 2.5rem; line-height: 1.15; margin: .25rem 0 1rem; }
 .capitulo h3 { font-size: 1.05rem; font-weight: 700; margin: 1.5rem 0 .5rem; }
 .capitulo p { margin: .6rem 0; }
 .capitulo ul { list-style: disc; padding-left: 1.3rem; }
@@ -45,9 +45,9 @@
 .modo-libro .libro-rejilla { max-width: 80rem; }
 @media screen { .modo-libro .libro { display: none; } }
 #visor { scroll-margin-top: 5.5rem; }
-.l3-escena { perspective: 2400px; touch-action: pan-y; outline-offset: 4px; padding: .5rem 0 1rem; overflow-x: clip; }
+.l3-escena { touch-action: pan-y; outline-offset: 4px; padding: .5rem 0 1rem; overflow-x: clip; }
 .l3-escena.arrastrando { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-.l3-libro { position: relative; width: calc(var(--w) * 2); height: var(--h); margin: 0 auto; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.45, .05, .25, 1); }
+.l3-libro { position: relative; width: calc(var(--w) * 2); height: var(--h); margin: 0 auto; perspective: 2600px; transition: transform .68s cubic-bezier(.42, .08, .18, 1); }
 .l3-libro.al-inicio { transform: translateX(calc(var(--w) / -2)); }
 .l3-libro.al-final { transform: translateX(calc(var(--w) / 2)); }
 .l3-simple .l3-libro { width: var(--w); }
@@ -61,10 +61,20 @@
 .l3-der.lleno::after, .l3-izq.lleno::after { content: ''; position: absolute; top: 6px; bottom: 6px; width: 7px; background: repeating-linear-gradient(90deg, var(--ea-paper) 0 1px, var(--ea-line) 1px 3px); box-shadow: 0 16px 30px -16px rgba(8, 21, 56, .5); }
 .l3-der.lleno::after { right: -7px; border-radius: 0 6px 6px 0; }
 .l3-izq.lleno::after { left: -7px; border-radius: 6px 0 0 6px; }
-.l3-hoja { position: absolute; top: 0; left: var(--w); width: var(--w); height: var(--h); transform-origin: left center; transform-style: preserve-3d; z-index: 5; will-change: transform; }
+.l3-hoja { position: absolute; top: 0; left: var(--w); width: var(--w); height: var(--h); transform-origin: left center; transform-style: preserve-3d; will-change: transform; }
 .l3-simple .l3-hoja { left: 0; }
 .l3-cara { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .l3-dorso { transform: rotateY(180deg); }
+/* Luz sobre la hoja que gira y sombra que proyecta sobre la de abajo. */
+.l3-sombra { position: absolute; inset: 0; pointer-events: none; opacity: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(8, 21, 56, .55), rgba(8, 21, 56, .08) 45%, rgba(255, 255, 255, .1) 70%, rgba(8, 21, 56, .2)); }
+.l3-dorso .l3-sombra { transform: scaleX(-1); }
+.l3-proy { position: absolute; top: 0; height: var(--h); width: var(--w); z-index: 600; pointer-events: none; opacity: 0; }
+.l3-proy-der { left: var(--w); transform-origin: left; background: linear-gradient(90deg, rgba(8, 21, 56, .45), transparent 85%); }
+.l3-proy-izq { left: 0; transform-origin: right; background: linear-gradient(270deg, rgba(8, 21, 56, .45), transparent 85%); }
+.l3-simple .l3-proy-der { left: 0; }
+.l3-simple .l3-proy-izq { display: none; }
+/* La portada se entreabre al acercar el cursor. */
+@media (hover: hover) and (pointer: fine) { .al-inicio .l3-hoja[data-tapa], .l3-simple .l3-hoja[data-tapa] { transition: rotate .25s var(--ea-ease); } .al-inicio:hover .l3-hoja[data-tapa] { rotate: y -11deg; } }
 .l3-pag { position: absolute; inset: 0; overflow: hidden; border-radius: 3px 14px 14px 3px; }
 .l3-izq .l3-pag, .l3-dorso .l3-pag { border-radius: 14px 3px 3px 14px; }
 .l3-simple .l3-pag { border-radius: 4px 14px 14px 4px; }
@@ -100,6 +110,8 @@
 .l3-tapa { background: linear-gradient(160deg, var(--c), #081538 120%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; box-shadow: inset 18px 0 0 rgba(0, 0, 0, .22), 0 24px 40px -22px rgba(8, 21, 56, .6); cursor: pointer; }
 .l3-contra { box-shadow: inset -18px 0 0 rgba(0, 0, 0, .22); cursor: default; }
 .l3-tapa .marca { font-size: .7rem; letter-spacing: .25em; text-transform: uppercase; }
+.l3-tapa .ea-bolita, .portada .ea-bolita { color: #fff; --ea-paper: #0b1f4d; }
+.l3-tapa .ea-palabra, .portada .ea-palabra { font-size: .8rem; letter-spacing: .34em; }
 .l3-tapa .sigla { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(3rem, 11vw, 5.5rem); font-weight: 700; line-height: 1; margin: .75rem 0 .25rem; }
 .l3-tapa h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; margin: 0 0 .5rem; }
 .l3-tapa .aviso { margin-top: 1rem; border: 1px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: .3rem .9rem; font-size: .72rem; }
