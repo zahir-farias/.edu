@@ -340,3 +340,16 @@ begin
     end if;
   end if;
 end $$;
+
+-- Presencia y "está escribiendo": canal privado, solo para alumnos con sesión.
+do $$
+begin
+  if to_regclass('realtime.messages') is not null then
+    drop policy if exists comunidad_leer on realtime.messages;
+    create policy comunidad_leer on realtime.messages for select to authenticated
+      using ((select realtime.topic()) = 'comunidad');
+    drop policy if exists comunidad_escribir on realtime.messages;
+    create policy comunidad_escribir on realtime.messages for insert to authenticated
+      with check ((select realtime.topic()) = 'comunidad');
+  end if;
+end $$;
