@@ -19,8 +19,8 @@
     <div class="ea-pliego rayada ea-portada-inicio text-center">
       <div class="ea-mira ea-gato-grande" data-mascota="saluda"></div>
       <p class="ea-palabra ea-palabra-grande" aria-label="Estudiando">Estudi<b>ando</b></p>
-      <h1 class="ea-serif mt-6 mb-4">Tu cuaderno para llegar a la <span class="ea-marca">universidad</span></h1>
-      <p class="text-lg ea-muted max-w-xl mx-auto mb-8">Simuladores, guías, noticias de convocatorias y una comunidad para resolver dudas. Gratis y en un solo lugar.</p>
+      <h1 class="ea-serif mt-6 mb-4">Tu camino para llegar a la <span class="ea-marca">universidad</span></h1>
+      <p class="text-lg ea-muted max-w-xl mx-auto mb-8">Tu aula virtual con simuladores, guías, noticias de convocatorias y una comunidad para resolver dudas de manera totalmente <strong class="ea-marca ea-resalta">gratuita.</strong></p>
       <div class="flex flex-wrap justify-center gap-3">
         <a class="ea-btn" href="aprendizaje.html"><span class="material-symbols-outlined text-[18px]">play_arrow</span>Hacer un simulacro</a>
         <a class="ea-btn ea-btn-ghost" href="#como-funciona">Ver cómo funciona</a>
@@ -123,14 +123,22 @@
   <!-- 6. Universidades -->
   <section class="mb-20 md:mb-28" aria-labelledby="titulo-unis">
     <h2 id="titulo-unis" class="ea-serif text-5xl font-semibold text-center mb-2 px-4"><span class="ea-subraya">¿A dónde quieres entrar?</span></h2>
-    <p class="text-center ea-muted mb-8 px-4">Toca una nota y ve a su guía en la biblioteca. Hay <span id="total-unis"></span>.</p>
-    <div class="max-w-3xl mx-auto px-4">
-      <div class="ea-carpeta ea-archivo">
-        <span class="ea-carpeta-fondo" aria-hidden="true"></span>
-        <span class="ea-carpeta-pestana" aria-hidden="true">Biblioteca</span>
-        <div class="ea-carpeta-frente">
-          <ul id="siglas" class="ea-siglas"></ul>
-        </div>
+    <p class="text-center ea-muted mb-8 px-4">Abre el paquete y elige tu nota para ir a su guía. Hay <span id="total-unis"></span>.</p>
+    <div class="max-w-2xl mx-auto px-4">
+      <div id="paquete-zona" class="ea-zona">
+        <button type="button" id="paquete" class="ea-paquete" aria-expanded="false" aria-controls="siglas">
+          <span class="ea-paquete-fondo" aria-hidden="true"></span>
+          <span class="ea-paquete-frente">
+            <span class="ea-paquete-banda" aria-hidden="true"></span>
+            <span class="ea-paquete-etiqueta">
+              <b>Biblioteca</b>
+              <span class="con-raton">Acerca el cursor</span>
+              <span class="sin-raton">Toca para abrir</span>
+              <span class="abierta">Elige tu nota</span>
+            </span>
+          </span>
+        </button>
+        <ul id="siglas" class="ea-siglas"></ul>
       </div>
     </div>
   </section>
