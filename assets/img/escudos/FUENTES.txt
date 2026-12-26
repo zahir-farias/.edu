@@ -1,0 +1,4 @@
+Escudos descargados de Wikimedia Commons y convertidos a PNG de 360 px.
+Son marcas de cada institución; se usan solo para identificarlas.
+
+unam: https://commons.wikimedia.org/wiki/File:Escudo-UNAM-escalable.svg

@@ -4,7 +4,7 @@
   const EA = window.EA;
   const esc = EA.esc;
   // ---------- Escudos en papel que se van turnando ----------
-  const ESCUDOS = new Set([]); // ids con imagen en assets/img/escudos/<id>.png
+  const ESCUDOS = new Set(['unam']); // ids con imagen en assets/img/escudos/<id>.png
   const lista = document.getElementById('escudos');
   const botonPausa = document.getElementById('escudos-pausa');
   const botonTodos = document.getElementById('escudos-todos');
