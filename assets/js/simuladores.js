@@ -19,7 +19,7 @@
       return n + ' reactivos' + (extra ? ' (+' + extra + ' opcionales)' : '') + ' · ' + EA.minutosPara(u, bp, n) + ' min';
     };
     lista.innerHTML = visibles.map((u) => `
-      <li class="ea-card p-5 flex flex-col gap-3" style="border-top:6px solid ${u.color}">
+      <li class="ea-card ea-franja p-5 flex flex-col gap-3" style="--c:${u.color}">
         <div class="flex items-start justify-between gap-3">
           <p class="ea-serif text-4xl font-bold leading-none">${esc(u.sigla)}</p>
           ${u.id === meta ? '<span class="ea-chip">Tu meta</span>' : ''}

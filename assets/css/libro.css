@@ -13,7 +13,7 @@
 .indice li.listo { color: var(--ea-ok); }
 
 .libro { min-width: 0; }
-.portada { border-radius: 1.5rem; padding: 3rem 1.5rem; color: #fff; text-align: center; background: linear-gradient(160deg, var(--c), #0a0a0a 120%); margin-bottom: 1.25rem; }
+.portada { border-radius: 1.5rem; padding: 3rem 1.5rem; color: #fff; text-align: center; background: linear-gradient(160deg, var(--c), #081538 120%); margin-bottom: 1.25rem; }
 .portada .marca { font-size: .75rem; letter-spacing: .25em; text-transform: uppercase; margin: 0; }
 .portada .sigla { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(3.5rem, 14vw, 7rem); font-weight: 700; line-height: 1; margin: 1.5rem 0 .5rem; }
 .portada h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; margin: 0 0 .5rem; }
@@ -49,8 +49,8 @@
 
 @media print {
   @page { size: letter; margin: 16mm 15mm; }
-  :root, html.dark { --ea-bg: #fff; --ea-paper: #fff; --ea-ink: #111; --ea-line: rgba(0,0,0,.25); --ea-soft: #f2f2f2; --ea-muted: #555; --ea-ok: #15803d; --ea-bad: #b91c1c; --ea-accent: #1d4ed8; }
-  body { background: #fff; color: #111; font-size: 10.5pt; }
+  :root, html.dark { --ea-bg: #fff; --ea-paper: #fff; --ea-ink: #0b1f4d; --ea-line: rgba(11,31,77,.3); --ea-soft: #eef2fb; --ea-muted: #42537d; --ea-ok: #15803d; --ea-bad: #b91c1c; --ea-accent: #1d4ed8; }
+  body { background: #fff; color: #0b1f4d; font-size: 10.5pt; }
   #ea-header, #ea-footer, .ea-movil, .no-imprimir, .reactivo details, .hecho { display: none !important; }
   main { padding: 0 !important; }
   .libro-rejilla { display: block; max-width: none; padding: 0; }

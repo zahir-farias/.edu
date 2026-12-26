@@ -213,7 +213,7 @@
             ${it.fig ? `<div class="mb-4">${it.fig}</div>` : ''}
             <div class="space-y-2">${opciones(it, i, false)}</div>
             ${st.modo === 'practica' && respondida ? `<div class="mt-4 p-4 rounded-2xl" style="background:var(--ea-soft)"><p class="font-bold text-sm mb-1">${st.resp[i] === it.c ? '¡Correcto!' : 'La respuesta correcta es ' + LETRAS[it.c] + '.'}</p>${it.e ? `<p class="text-sm ea-muted">${it.e}</p>` : ''}</div>` : ''}
-            <div class="flex flex-wrap justify-between gap-2 mt-5">
+            <div class="ea-pasos flex flex-wrap justify-between gap-2 mt-5">
               <button class="ea-btn ea-btn-ghost" data-accion="antes" ${i === 0 ? 'disabled' : ''}><span class="material-symbols-outlined text-[18px]">chevron_left</span>Anterior</button>
               <button class="ea-btn ea-btn-ghost" data-accion="marcar" aria-pressed="${st.marc[i]}"><span class="material-symbols-outlined text-[18px]">flag</span>${st.marc[i] ? 'Marcada' : 'Marcar'}</button>
               ${i === n - 1 ? '<button class="ea-btn" data-accion="terminar">Terminar</button>' : '<button class="ea-btn" data-accion="despues">Siguiente<span class="material-symbols-outlined text-[18px]">chevron_right</span></button>'}

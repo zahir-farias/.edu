@@ -87,7 +87,7 @@ body { overflow-x: hidden; }
 #redactar textarea:disabled { cursor: not-allowed; }
 
 #dialogo { border: 1px solid var(--ea-line); border-radius: 1.25rem; background: var(--ea-paper); color: var(--ea-ink); padding: 1.25rem; width: min(26rem, calc(100vw - 2rem)); max-height: 80vh; }
-#dialogo::backdrop { background: rgba(0, 0, 0, .5); }
+#dialogo::backdrop { background: rgba(8, 21, 56, .6); }
 #dialogo h2 { font-weight: 700; margin: 0 0 .75rem; overflow-wrap: anywhere; }
 #dialogo label { display: block; font-size: .85rem; font-weight: 700; }
 .botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
@@ -95,8 +95,8 @@ body { overflow-x: hidden; }
 .reporte { border-bottom: 1px solid var(--ea-line); padding: .6rem 0; font-size: .85rem; overflow-wrap: anywhere; }
 .d-error { color: var(--ea-bad); font-size: .8rem; margin: .5rem 0 0; }
 
-.puerta { max-width: 36rem; margin: 1rem auto; padding: 1.5rem; max-height: calc(100% - 2rem); overflow-y: auto; }
-.velo { position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, .45); z-index: 10; }
+.puerta { box-sizing: border-box; width: calc(100% - 1.5rem); max-width: 36rem; margin: 1rem auto; padding: 1.5rem; max-height: calc(100% - 2rem); overflow-y: auto; }
+.velo { position: absolute; inset: 0; border: 0; background: rgba(8, 21, 56, .55); z-index: 10; }
 @media (max-width: 767px) {
   .lado, .miembros { position: absolute; top: 0; bottom: 0; width: 16rem; max-width: 85%; z-index: 20; display: none; }
   .lado { left: 0; } .miembros { right: 0; }

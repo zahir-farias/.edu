@@ -12,7 +12,7 @@
     const visibles = EA.universidades.filter((u) => !q || limpia(u.sigla + ' ' + u.nombre + ' ' + u.examen).includes(q));
     lista.innerHTML = visibles.map((u) => `
       <li class="ea-card overflow-hidden flex flex-col">
-        <a href="libro.html?u=${u.id}" class="block p-6 text-white" style="background:linear-gradient(160deg, ${u.color}, #0a0a0a 130%)">
+        <a href="libro.html?u=${u.id}" class="block p-6 text-white" style="background:linear-gradient(160deg, ${u.color}, #081538 130%)">
           <span class="block text-[10px] tracking-[.25em] uppercase opacity-80">Guía 2027</span>
           <span class="block ea-serif text-5xl font-bold leading-none mt-3">${esc(u.sigla)}</span>
         </a>

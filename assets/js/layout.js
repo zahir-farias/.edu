@@ -16,14 +16,14 @@
   if (header) {
     header.innerHTML = `
       <header class="fixed top-3 md:top-5 left-0 right-0 z-40 flex justify-center px-3 pointer-events-none">
-        <nav class="pointer-events-auto w-full max-w-5xl h-14 md:h-16 bg-white dark:bg-neutral-900 border border-black/10 dark:border-white/10 rounded-full flex items-center justify-between px-4 md:px-6 shadow-[0_8px_30px_rgb(0,0,0,0.06)]" aria-label="Principal">
+        <nav class="pointer-events-auto w-full max-w-5xl h-14 md:h-16 bg-white dark:bg-neutral-900 border border-black/10 dark:border-white/10 rounded-full flex items-center justify-between px-4 md:px-6 shadow-[0_10px_30px_rgb(11,31,77,0.10)]" aria-label="Principal">
           <div class="flex items-center gap-8">
             <a class="flex items-center gap-2" href="index.html">
               <span class="bg-black dark:bg-white text-white dark:text-black w-8 h-8 rounded-full grid place-items-center font-bold text-sm">EA</span>
               <span class="font-bold tracking-tight">EstudiandoAndo</span>
             </a>
-            <div class="hidden md:flex items-center gap-6 text-sm font-medium">
-              ${ENLACES.slice(0, 4).map(([k, href, t]) => `<a href="${href}" class="transition-opacity ${k === pagina ? 'opacity-100 font-bold' : 'opacity-60 hover:opacity-100'}"${k === pagina ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+            <div class="hidden md:flex items-center gap-1 text-sm font-medium">
+              ${ENLACES.slice(0, 4).map(([k, href, t]) => `<a href="${href}" class="px-3 py-1.5 rounded-full transition-[opacity,background-color] ${k === pagina ? 'opacity-100 font-bold bg-black/10 dark:bg-white/10' : 'opacity-70 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10'}"${k === pagina ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
             </div>
           </div>
           <div class="flex items-center gap-2 md:gap-3">
@@ -48,7 +48,7 @@
   const movil = document.createElement('nav');
   movil.className = 'ea-movil fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-neutral-900 border-t border-black/10 dark:border-white/10 h-16 flex items-center justify-around px-1 md:hidden';
   movil.setAttribute('aria-label', 'Secciones');
-  movil.innerHTML = ENLACES.map(([k, href, t, icono]) => `<a href="${href}" class="flex flex-col items-center gap-0.5 ${k === pagina ? 'opacity-100' : 'opacity-50'}"${k === pagina ? ' aria-current="page"' : ''}><span class="material-symbols-outlined text-[22px]">${icono}</span><span class="text-[10px] font-bold">${t}</span></a>`).join('');
+  movil.innerHTML = ENLACES.map(([k, href, t, icono]) => `<a href="${href}" class="flex flex-col items-center gap-0.5 ${k === pagina ? 'opacity-100' : 'opacity-60'}"${k === pagina ? ' aria-current="page"' : ''}><span class="material-symbols-outlined text-[22px] px-3 py-0.5 rounded-full ${k === pagina ? 'bg-black/10 dark:bg-white/10' : ''}">${icono}</span><span class="text-[10px] font-bold">${t}</span></a>`).join('');
   if (!document.body.hasAttribute('data-sin-movil')) document.body.appendChild(movil);
 
   const pie = document.getElementById('ea-footer');
@@ -72,6 +72,7 @@
     const oscuro = !document.documentElement.classList.contains('dark');
     document.documentElement.classList.toggle('dark', oscuro);
     try { localStorage.theme = oscuro ? 'dark' : 'light'; } catch (e) { /* sin almacenamiento */ }
+    window.eaColorBarra?.(oscuro);
   });
 
   const db = window.EA && window.EA.db;

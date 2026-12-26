@@ -171,6 +171,8 @@
       } else {
         await db.entrar(d.email, d.password);
       }
+      // Al entrar se muestra el perfil desde arriba, no a media página.
+      if (f.id !== 'perfil' && db.usuario()) window.scrollTo(0, 0);
     } catch (err) {
       di(err.message, true);
     }
