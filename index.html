@@ -124,7 +124,13 @@
   <section class="mb-20 md:mb-28" aria-labelledby="titulo-unis">
     <h2 id="titulo-unis" class="ea-serif text-5xl font-semibold text-center mb-2 px-4"><span class="ea-subraya">¿A dónde quieres entrar?</span></h2>
     <p class="text-center ea-muted mb-6"><span id="total-unis"></span> instituciones con simulador y guía</p>
-    <div id="tira" class="ea-tira flex gap-4 overflow-x-auto pt-1 pb-4 snap-x"></div>
+    <div class="max-w-5xl mx-auto px-4">
+      <ul id="escudos" class="ea-escudos"></ul>
+      <div class="flex flex-wrap justify-center gap-2 mt-6">
+        <button type="button" id="escudos-pausa" class="ea-btn ea-btn-ghost ea-btn-sm" aria-pressed="false">Pausar</button>
+        <button type="button" id="escudos-todos" class="ea-btn ea-btn-ghost ea-btn-sm" aria-pressed="false" aria-controls="escudos">Ver todas</button>
+      </div>
+    </div>
   </section>
 
   <!-- 7. Qué queremos lograr -->

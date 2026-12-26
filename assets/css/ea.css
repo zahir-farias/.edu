@@ -72,7 +72,6 @@ a.ea-card:active { transform: scale(.98); }
 }
 .ea-punto { display: inline-block; width: .6rem; height: .6rem; border-radius: 999px; margin-right: .55rem; background: var(--c); }
 html.dark .ea-punto { background: color-mix(in srgb, var(--c) 62%, #fff); }
-.ea-tira { padding-inline: 2rem; scroll-padding-inline: 2rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 2rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 2rem, #000 calc(100% - 2rem), transparent); }
 @media (max-width: 430px) {
   .ea-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ea-pasos .ea-btn { padding-inline: .35rem; gap: .2rem; font-size: .8rem; }
@@ -326,6 +325,22 @@ html.dark .ea-paso-num { background: #ffd84d; border-color: #fff; }
 .ea-pendientes li { position: relative; padding-left: 2rem; line-height: 1.5; }
 .ea-pendientes li::before { content: ''; position: absolute; left: 0; top: .15rem; width: 1.1rem; height: 1.1rem; border: 2px solid var(--ea-ink); border-radius: .3rem .2rem .35rem .2rem; rotate: -3deg; }
 .ea-vineta-post { padding: .7rem .8rem; font-family: var(--ea-mano); font-size: 1.3rem; font-weight: 700; line-height: 1.05; rotate: -5deg; }
+
+/* Escudos como recortes de papel */
+.ea-escudos { list-style: none; margin: 0; padding: .8rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6rem 1.4rem; }
+.ea-escudos li { width: min(9.5rem, calc(50% - .8rem)); perspective: 800px; rotate: var(--giro, 0deg); }
+.ea-escudos a { display: flex; flex-direction: column; align-items: center; gap: .45rem; text-decoration: none; color: inherit; transition: translate .18s var(--ea-ease); }
+.ea-escudos a:active { scale: .97; }
+@media (hover: hover) and (pointer: fine) { .ea-escudos a:hover { translate: 0 -6px; } }
+/* La sombra va en el contenedor porque el recorte irregular se come la suya. */
+.ea-papel-sombra { display: block; width: 100%; filter: drop-shadow(0 1px 1px rgba(8, 21, 56, .25)) drop-shadow(0 10px 10px rgba(8, 21, 56, .2)); }
+.ea-papel-escudo { display: grid; place-items: center; aspect-ratio: 1; padding: 13%; box-sizing: border-box; background: #fffdf7 radial-gradient(rgba(122, 100, 60, .12) .6px, transparent 1px) 0 0 / 5px 5px;
+  clip-path: polygon(2% 4%, 14% 1%, 27% 3%, 39% 0, 52% 2%, 66% 1%, 79% 3%, 91% 0, 99% 5%, 97% 18%, 100% 31%, 98% 46%, 100% 60%, 97% 73%, 99% 88%, 96% 98%, 83% 96%, 70% 100%, 57% 97%, 43% 99%, 30% 96%, 17% 99%, 3% 96%, 1% 82%, 3% 68%, 0 54%, 2% 39%, 0 25%, 3% 14%); }
+.ea-escudos li a { position: relative; }
+.ea-escudos li a::before { content: ''; position: absolute; top: -.55rem; left: 50%; width: 3.8rem; height: 1.1rem; translate: -50% 0; rotate: -4deg; background: rgba(255, 216, 77, .75); box-shadow: 0 1px 2px rgba(8, 21, 56, .18); z-index: 1; }
+.ea-papel-escudo img { width: 100%; height: 100%; object-fit: contain; }
+.ea-sello-uni { display: grid; place-items: center; width: 100%; height: 100%; border: 2.5px dashed var(--c); border-radius: 48% 52% 50% 46% / 52% 48% 54% 46%; color: var(--c); font-family: var(--ea-mano); font-weight: 700; font-size: 2rem; line-height: 1; rotate: -6deg; }
+.ea-escudo-nombre { font-family: var(--ea-mano); font-weight: 700; font-size: 1.5rem; line-height: 1; }
 
 /* Ficha con cinta (formularios) */
 .ea-cinta { position: relative; }
