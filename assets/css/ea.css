@@ -18,7 +18,7 @@ body { background: var(--ea-bg); color: var(--ea-ink); font-family: Inter, syste
 .ea-btn-ghost { background: transparent; color: var(--ea-ink); border-color: var(--ea-line); }
 .ea-btn-ghost:hover { background: var(--ea-soft); }
 .ea-btn-sm { padding: .4rem .85rem; font-size: .78rem; }
-.ea-input { width: 100%; box-sizing: border-box; border-radius: .8rem; border: 1px solid var(--ea-line); background: var(--ea-paper); color: var(--ea-ink); padding: .7rem .9rem; font-size: .95rem; }
+.ea-input, input.ea-input, select.ea-input, textarea.ea-input { width: 100%; box-sizing: border-box; border-radius: .8rem; border: 1px solid var(--ea-line); background: var(--ea-paper); color: var(--ea-ink); padding: .7rem .9rem; font-size: .95rem; }
 .ea-input:focus { border-color: var(--ea-accent); box-shadow: none; }
 .ea-chip { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--ea-line); border-radius: 999px; padding: .2rem .65rem; font-size: .7rem; font-weight: 700; letter-spacing: .03em; }
 

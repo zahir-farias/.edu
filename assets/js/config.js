@@ -8,5 +8,7 @@
  */
 window.EA_CONFIG = {
   supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseAnonKey: '',
+  // Solo si las noticias se sirven desde otro dominio (por defecto, /api/noticias en Vercel).
+  noticiasApi: ''
 };
