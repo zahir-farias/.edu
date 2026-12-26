@@ -77,7 +77,10 @@
           const g = qu.gens[qu.genTurn % qu.gens.length];
           for (let t = 0; t < 8 && !item; t++) {
             const made = g.fn(EA.rng(EA.hash(g.id + ':' + r.int(0, 2147483646))));
-            if (!usedText.has(made.q + made.ok + (made.fig || ''))) {
+            const distintos = new Set(made.d.map(String));
+            distintos.delete(String(made.ok));
+            // Si esta variante no alcanza las opciones del examen, se intenta con otros datos.
+            if (distintos.size >= nOptions - 1 && !usedText.has(made.q + made.ok + (made.fig || ''))) {
               item = finish(Object.assign({ id: g.id, materia: g.materia }, made), nOptions, r);
               usedText.add(made.q + made.ok + (made.fig || ''));
             }

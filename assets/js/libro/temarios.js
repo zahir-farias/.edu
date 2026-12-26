@@ -24,6 +24,11 @@
     bloque('Redacción indirecta', ['Registro y género textual; redacción en situaciones de estudio y participación social.', 'Concordancia, cohesión, puntuación, acentuación y ortografía.']) +
     bloque('Pensamiento matemático', ['Sentido numérico: inecuaciones, expresiones algebraicas, razones trigonométricas, área, media y desviación estándar.', 'Proporciones, gráficas lineales, simetría, frecuencias y probabilidad clásica.', 'Exponentes, porcentajes, unidades y espacio muestral.', 'Funciones cuadráticas, relaciones trigonométricas, polinomios, sistemas de ecuaciones y medidas de posición.']);
 
-  EA.temarios = { ipn, chapingo, exani };
-  ['uanl', 'uaemex', 'uaeh', 'tecnm', 'normales'].forEach((id) => { EA.temarios[id] = exani; });
+  const tecnm = '<p>El EVALUATEC lo arma cada instituto. Estas son las áreas que aparecen en las guías 2026 que consultamos; revisa la de tu plantel.</p>' +
+    bloque('Conocimientos generales', ['Comprensión lectora y estructura de la lengua: ideas principales, inferencias, ortografía, gramática y vocabulario.', 'Matemáticas: aritmética, álgebra, geometría, trigonometría, geometría analítica y, en ingenierías, cálculo.', 'Razonamiento matemático: series, proporciones, probabilidad y problemas.']) +
+    bloque('Conocimientos de la carrera', ['Ingenierías: física, química y cálculo.', 'Económico-administrativas: administración, economía y matemáticas financieras.', 'Biológicas y de alimentos: biología y química.']) +
+    '<p>Algunos institutos agregan inglés o aplican el EXANI-II en su lugar.</p>';
+
+  EA.temarios = { ipn, chapingo, exani, tecnm };
+  ['uanl', 'uaemex', 'uaeh', 'normales'].forEach((id) => { EA.temarios[id] = exani; });
 })();

@@ -23,7 +23,13 @@ const reps = Number(process.argv[2] || 3);
 const problemas = [];
 const add = (m) => { if (problemas.length < 60 && !problemas.includes(m)) problemas.push(m); };
 
+// Reactivos que cuentan en cada simulador (si cambia la estructura, actualiza esta tabla).
+const REQUERIDOS = { uv: 90, unam: 120, ipn: 140, uam: 120, buap: 160, udg: 125, chapingo: 130, upn: 120, tecnm: 100, uanl: 138, uaemex: 138, uaeh: 138, normales: 138, exani: 138 };
 for (const u of EA.universidades) {
+  for (const v of u.variantes) {
+    const esperados = v.id === 'transversales' ? 90 : REQUERIDOS[u.id];
+    if (EA.requeridos(v.bp) !== esperados) add(u.id + '/' + v.id + ': requiere ' + EA.requeridos(v.bp) + ', se esperaban ' + esperados);
+  }
   for (const v of u.variantes) {
     Object.keys(store).forEach((k) => delete store[k]);
     const previos = [];

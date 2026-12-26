@@ -32,7 +32,7 @@ El plan gratuito pausa los proyectos sin actividad y tiene límites de correos d
 
 | Qué | Dónde |
 |---|---|
-| Instituciones, secciones y número de reactivos | `assets/js/universidades.js` |
+| Instituciones, secciones y reactivos que pide cada una (inglés diagnóstico opcional) | `assets/js/universidades.js` |
 | Preguntas fijas y lecturas | `assets/js/banco/` |
 | Preguntas generadas (datos aleatorios) | `assets/js/gen/` |
 | Figuras, gráficas y mapas | `assets/js/figuras.js`, `assets/js/mapas.js` |

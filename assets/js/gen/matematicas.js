@@ -283,7 +283,7 @@
     const x1 = r.int(-6, 1), y1 = r.int(-5, 5), dx = r.int(1, 5), dy = r.pick([-1, 1]) * r.int(1, 5);
     const x2 = x1 + dx, y2 = y1 + dy;
     return q('¿Cuál es la pendiente de la recta que pasa por A(' + m(x1) + ', ' + m(y1) + ') y B(' + m(x2) + ', ' + m(y2) + ')?',
-      optsS(r, frac(dy, dx), [frac(dx, dy), frac(-dy, dx), frac(-dx, dy), frac(y2 + y1, x2 + x1 || 1)], [frac(dy + 1, dx), frac(dy, dx + 1)]),
+      optsS(r, frac(dy, dx), [frac(dx, dy), frac(-dy, dx), frac(-dx, dy), frac(y2 + y1, x2 + x1 || 1)], [frac(dy + 1, dx), frac(dy, dx + 1), frac(dy + 2, dx), frac(-dy - 3, dx), frac(dy + 4, dx)]),
       'm = (y₂ − y₁)/(x₂ − x₁) = ' + frac(dy, dx) + '.',
       F.plano({ xmin: -10, xmax: 10, ymin: -10, ymax: 10, fns: [{ f: (x) => y1 + (dy / dx) * (x - x1) }], pts: [{ x: x1, y: y1, l: 'A' }, { x: x2, y: y2, l: 'B' }] }));
   });

@@ -14,7 +14,7 @@
   }
   document.title = 'Guía ' + u.sigla + ' ' + EDICION + ' | EstudiandoAndo';
 
-  const ORDEN = ['lectura', 'redaccion', 'vocabulario', 'razonamiento', 'abstracto', 'aritmetica', 'algebra', 'geometria', 'trigonometria', 'analitica', 'calculo', 'probabilidad', 'financieras', 'fisica', 'quimica', 'biologia', 'salud', 'historia_mx', 'historia_un', 'geografia', 'civica', 'economia', 'derecho', 'administracion', 'psicologia', 'filosofia', 'literatura', 'arte', 'ingles'];
+  const ORDEN = ['lectura', 'redaccion', 'vocabulario', 'razonamiento', 'blandas', 'abstracto', 'aritmetica', 'algebra', 'geometria', 'trigonometria', 'analitica', 'calculo', 'probabilidad', 'financieras', 'fisica', 'quimica', 'biologia', 'salud', 'historia_mx', 'historia_un', 'geografia', 'civica', 'economia', 'derecho', 'administracion', 'psicologia', 'filosofia', 'literatura', 'arte', 'ingles'];
   // Qué bancos alimentan la práctica de cada capítulo.
   const BANCOS = { redaccion: ['redaccion', 'espanol'], ingles: ['ingles'], lectura: [] };
   const UV_MATERIAS = ['lectura', 'redaccion', 'vocabulario', 'razonamiento', 'aritmetica', 'algebra', 'geometria', 'probabilidad'];
@@ -31,7 +31,7 @@
 
   const caps = capitulos();
   const titulo = (m) => EA.teoria[m].titulo;
-  const nOpciones = u.id === 'uv' ? 4 : u.variantes[0].bp.opciones;
+  const nOpciones = u.variantes[0].bp.opciones;
 
   // ---------- Práctica: siempre la misma selección para cada guía ----------
   function practica(m) {
@@ -67,10 +67,11 @@
 
   function estructura() {
     return u.variantes.map((v) => {
-      const total = EA.totalReactivos(v.bp);
+      const total = EA.requeridos(v.bp);
+      const extra = EA.totalReactivos(v.bp) - total;
       const filas = v.bp.secciones.map((s) => '<tr><td>' + esc(s.nombre) + (s.diagnostico ? ' *' : '') + '</td><td>' + s.n + '</td></tr>').join('');
       return (u.variantes.length > 1 ? '<h3>' + esc(v.nombre) + '</h3>' : '') +
-        '<table><thead><tr><th>Sección</th><th>Reactivos</th></tr></thead><tbody>' + filas + '<tr><th>Total</th><th>' + total + '</th></tr></tbody></table>';
+        '<table><thead><tr><th>Sección</th><th>Reactivos</th></tr></thead><tbody>' + filas + '<tr><th>Reactivos que cuentan</th><th>' + total + '</th></tr>' + (extra ? '<tr><td>Con las secciones de diagnóstico</td><td>' + (total + extra) + '</td></tr>' : '') + '</tbody></table>';
     }).join('') + (u.variantes.some((v) => v.bp.secciones.some((s) => s.diagnostico)) ? '<p class="nota">* Sección de diagnóstico: en general no suma al puntaje, pero contéstala.</p>' : '');
   }
 
@@ -88,6 +89,8 @@
 
   const maxTotal = Math.max.apply(null, u.variantes.map((v) => EA.totalReactivos(v.bp)));
   const porReactivo = Math.round((u.minutos * 60) / maxTotal);
+  const cuentan = Array.from(new Set(u.variantes.map((v) => EA.requeridos(v.bp)))).sort((a, b) => b - a).join(' o ');
+  const diagnostico = maxTotal - Math.max.apply(null, u.variantes.map((v) => EA.requeridos(v.bp)));
 
   const fijas = [
     { id: 'uso', titulo: 'Antes de empezar', html: `
@@ -99,11 +102,10 @@
 <li>Anota cada error con la razón (no lo sabía, leí mal, calculé mal).</li>
 <li>Repite el simulador: cada intento genera una versión distinta.</li></ol>` },
     { id: 'examen', titulo: 'El examen', html: `
-<table><tbody><tr><th>Examen</th><td class="izq">${esc(u.examen)}</td></tr><tr><th>Reactivos</th><td class="izq">${u.id === 'uv' ? '90 en el banco de práctica' : maxTotal}</td></tr>
-<tr><th>Tiempo del simulacro</th><td class="izq">${horas(u.minutos)}</td></tr><tr><th>Opciones</th><td class="izq">${nOpciones} por reactivo</td></tr></tbody></table>
+<table><tbody><tr><th>Examen</th><td class="izq">${esc(u.examen)}</td></tr><tr><th>Reactivos</th><td class="izq">${cuentan} que cuentan${diagnostico ? ', más ' + diagnostico + ' de diagnóstico' : ''}</td></tr>
+<tr><th>Tiempo de la sesión</th><td class="izq">${horas(u.minutos)}</td></tr><tr><th>Opciones</th><td class="izq">${nOpciones} por reactivo</td></tr></tbody></table>
 <p><b>${esc(EA.CONFIANZA[u.confianza])}.</b> ${esc(u.nota)}</p>
 <p>Fuente para verificar: <a href="${esc(u.fuente[1])}" rel="noopener" target="_blank">${esc(u.fuente[0])}</a> (${esc(u.fuente[1])})</p>
-${u.id === 'uv' ? '<p>El EXANI-II incluye además módulos según la carrera e inglés: consulta la <a href="libro.html?u=exani">guía EXANI-II</a>.</p>' : ''}
 <h3>Estructura</h3>${estructura()}` },
     ...(EA.temarios && EA.temarios[u.id] ? [{ id: 'temario', titulo: 'Temario', html: EA.temarios[u.id] }] : []),
     { id: 'plan', titulo: 'Plan de estudio de 8 semanas', html: '<p>Dedica de 1.5 a 2 horas diarias, cinco o seis días por semana. Ajusta el ritmo a la fecha de tu examen.</p>' + plan() },

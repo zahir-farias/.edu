@@ -18,7 +18,8 @@
   let conf = {
     v: u.variantes.some((x) => x.id === params.get('v')) ? params.get('v') : (u.variantes.some((x) => x.id === pref.v) ? pref.v : u.variantes[0].id),
     modo: pref.modo || 'simulacro',
-    alcance: -1
+    alcance: -1,
+    diag: !!pref.diag
   };
 
   const variante = (id) => u.variantes.find((x) => x.id === id) || u.variantes[0];
@@ -38,9 +39,9 @@
 
   function blueprint() {
     const bp = variante(conf.v).bp;
-    if (conf.alcance < 0) return { bp, minutos: u.minutos };
-    const s = bp.secciones[conf.alcance];
-    return { bp: { opciones: bp.opciones, secciones: [s] }, minutos: Math.max(10, Math.round((u.minutos * s.n) / EA.totalReactivos(bp))) };
+    const secciones = conf.alcance >= 0 ? [bp.secciones[conf.alcance]] : bp.secciones.filter((s) => conf.diag || !s.diagnostico);
+    const elegido = { opciones: bp.opciones, secciones };
+    return { bp: elegido, minutos: EA.minutosPara(u, bp, EA.totalReactivos(elegido)) };
   }
 
   // ---------- Pantalla de configuración ----------
@@ -77,7 +78,7 @@
           </div>` : ''}
         ${u.variantes.length > 1 ? `
           <fieldset class="mb-6"><legend class="font-bold mb-2">${u.modulos ? 'Área de la carrera que buscas' : 'Área o división'}</legend>
-            <div class="grid sm:grid-cols-2 gap-2">${u.variantes.map((x) => radio('v', x.id, conf.v, x.nombre, x.modulos ? 'Módulos: ' + x.modulos.map((m) => EA.modulosExani[m][0].replace(' (módulo único de 48)', '')).join(' y ') : '')).join('')}</div>
+            <div class="grid sm:grid-cols-2 gap-2">${u.variantes.map((x) => radio('v', x.id, conf.v, x.nombre, x.modulos && x.modulos.length ? 'Módulos: ' + x.modulos.map((m) => EA.modulosExani[m][0].replace(' (módulo único de 48)', '')).join(' y ') : '')).join('')}</div>
           </fieldset>` : ''}
         <fieldset class="mb-6"><legend class="font-bold mb-2">Modo</legend>
           <div class="grid sm:grid-cols-2 gap-2">
@@ -91,6 +92,12 @@
             ${v.bp.secciones.map((s, i) => `<option value="${i}" ${i === conf.alcance ? 'selected' : ''}>Solo: ${esc(s.nombre)} (${s.n})</option>`).join('')}
           </select>
         </label>
+        ${conf.alcance < 0 && v.bp.secciones.some((s) => s.diagnostico) ? `
+          <label class="flex items-start gap-3 mb-6">
+            <input type="checkbox" name="diag" class="mt-1" ${conf.diag ? 'checked' : ''}>
+            <span><span class="block font-bold text-sm">Agregar inglés diagnóstico (${EA.totalReactivos(v.bp) - EA.requeridos(v.bp)} reactivos)</span>
+            <span class="block text-xs ea-muted">El examen real suele incluirlo, pero no cuenta para tu puntaje.</span></span>
+          </label>` : ''}
         <div class="ea-card p-4 mb-6">
           <table class="w-full text-sm">
             <caption class="text-left font-bold mb-2">Estructura de este intento</caption>
@@ -121,12 +128,12 @@
   async function empezar(boton) {
     if (boton) { boton.disabled = true; boton.textContent = 'Armando tu examen…'; }
     try { await Promise.race([EA.db.sincronizarVistas(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { console.warn(e); }
-    EA.store.set('ea_pref_' + u.id, { v: conf.v, modo: conf.modo });
+    EA.store.set('ea_pref_' + u.id, { v: conf.v, modo: conf.modo, diag: conf.diag });
     const { bp, minutos } = blueprint();
     const exam = EA.crearExamen(bp, EA.newSeed());
     EA.vistas.mark(exam.ids);
     st = {
-      u: u.id, v: conf.v, modo: conf.modo, alcance: conf.alcance, exam,
+      u: u.id, v: conf.v, modo: conf.modo, alcance: conf.alcance, diag: conf.diag, exam,
       secciones: bp.secciones.map((s) => ({ nombre: s.nombre, diagnostico: !!s.diagnostico })),
       resp: exam.items.map(() => null), marc: exam.items.map(() => false), i: 0,
       limite: minutos * 60, usado: 0, terminado: false, navAbierto: false
@@ -333,6 +340,7 @@
     if (t.name === 'v') conf.v = t.value;
     else if (t.name === 'modo') conf.modo = t.value;
     else if (t.name === 'alcance') conf.alcance = Number(t.value);
+    else if (t.name === 'diag') conf.diag = t.checked;
     else return;
     const y = window.scrollY;
     pantallaInicio();
@@ -357,7 +365,7 @@
     else if (a === 'nav') { st.navAbierto = !st.navAbierto; pantallaExamen(); }
     else if (a === 'marcar') { st.marc[st.i] = !st.marc[st.i]; guardarCurso(); const y = window.scrollY; pantallaExamen(); window.scrollTo(0, y); }
     else if (a === 'terminar') terminar(false);
-    else if (a === 'otra') { conf = { v: st.v, modo: st.modo, alcance: st.alcance }; empezar(b); }
+    else if (a === 'otra') { conf = { v: st.v, modo: st.modo, alcance: st.alcance, diag: !!st.diag }; empezar(b); }
     else if (a === 'inicio') { pantallaInicio(); arriba(); }
     else if (a === 'filtro') { st.filtro = b.dataset.f; const y = window.scrollY; const g = document.getElementById('guardado').innerHTML; pantallaResultados(); document.getElementById('guardado').innerHTML = g; window.scrollTo(0, y); }
   });
