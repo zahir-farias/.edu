@@ -123,13 +123,14 @@
   <!-- 6. Universidades -->
   <section class="mb-20 md:mb-28" aria-labelledby="titulo-unis">
     <h2 id="titulo-unis" class="ea-serif text-5xl font-semibold text-center mb-2 px-4"><span class="ea-subraya">¿A dónde quieres entrar?</span></h2>
-    <p class="text-center ea-muted mb-6"><span id="total-unis"></span> instituciones con simulador y guía</p>
-    <div class="max-w-5xl mx-auto px-4">
-      <ul id="escudos" class="ea-escudos"></ul>
-      <p class="ea-muted text-xs text-center mt-5">Cada escudo pertenece a su institución y se muestra solo para identificarla. Este sitio es independiente.</p>
-      <div class="flex flex-wrap justify-center gap-2 mt-6">
-        <button type="button" id="escudos-pausa" class="ea-btn ea-btn-ghost ea-btn-sm" aria-pressed="false">Pausar</button>
-        <button type="button" id="escudos-todos" class="ea-btn ea-btn-ghost ea-btn-sm" aria-pressed="false" aria-controls="escudos">Ver todas</button>
+    <p class="text-center ea-muted mb-8 px-4">Toca una nota y ve a su guía en la biblioteca. Hay <span id="total-unis"></span>.</p>
+    <div class="max-w-3xl mx-auto px-4">
+      <div class="ea-carpeta ea-archivo">
+        <span class="ea-carpeta-fondo" aria-hidden="true"></span>
+        <span class="ea-carpeta-pestana" aria-hidden="true">Biblioteca</span>
+        <div class="ea-carpeta-frente">
+          <ul id="siglas" class="ea-siglas"></ul>
+        </div>
       </div>
     </div>
   </section>

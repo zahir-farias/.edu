@@ -11,13 +11,13 @@
     const q = limpia(buscar.value.trim());
     const visibles = EA.universidades.filter((u) => !q || limpia(u.sigla + ' ' + u.nombre + ' ' + u.examen).includes(q));
     lista.innerHTML = visibles.map((u) => `
-      <li class="ea-estante" style="--c:${u.color}">
+      <li id="g-${u.id}" class="ea-estante" style="--c:${u.color}">
         <a class="ea-tomo" href="libro.html?u=${u.id}" aria-label="Leer la guía de ${esc(u.sigla)}">
           <span class="ea-tomo-atras" aria-hidden="true"></span>
           <span class="ea-tomo-hojas" aria-hidden="true"></span>
           <span class="ea-tomo-tapa">
             <span class="ea-tomo-serie">Guía 2027</span>
-            <span class="ea-tomo-sigla">${esc(u.sigla)}</span>
+            <span class="ea-tomo-sigla${u.sigla.length > 5 ? ' larga' : ''}">${esc(u.sigla)}</span>
             <span class="ea-tomo-gato" aria-hidden="true">${EA.mascota ? EA.mascota('marca') : ''}</span>
           </span>
         </a>
@@ -33,4 +33,11 @@
 
   buscar.addEventListener('input', pinta);
   pinta();
+
+  // Quien llega desde una nota de la portada va directo a ese libro.
+  const elegido = location.hash.startsWith('#g-') && document.getElementById(location.hash.slice(1));
+  if (elegido) {
+    elegido.classList.add('ea-elegido');
+    requestAnimationFrame(() => elegido.scrollIntoView({ block: 'center' }));
+  }
 })();
