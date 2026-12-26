@@ -12,6 +12,35 @@
     ['cuenta', 'cuenta.html', 'Cuenta', 'account_circle']
   ];
 
+  // Mascota: el óvalo relleno de la hoja de respuestas, que "anda". Dibujo propio.
+  function mascota(pose) {
+    const t = 'stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+    const marca = pose === 'marca';
+    const piernas = pose === 'anda' || marca
+      ? '<path class="pierna" d="M48 86 38 103H27"/><path class="pierna" d="M72 86l5 17h12"/>'
+      : '<path d="M48 88v16H38"/><path d="M72 88v16h10"/>';
+    const brazos = {
+      anda: '<path d="M23 60 9 72"/><path d="M97 56l14-10"/>',
+      saluda: '<path d="M23 60 10 72"/><path class="brazo" d="M96 48l15-20"/>',
+      celebra: '<path d="M25 40 10 22"/><path d="M95 40l15-18"/>',
+      piensa: '<path d="M23 60 11 74"/><path d="M98 62l8 12-22 2"/>',
+      lee: ''
+    }[pose] || '';
+    const mira = pose === 'piensa' ? [3, -5] : pose === 'lee' ? [0, 5] : [2, 1];
+    const ojos = [50, 72].map((x) => `<ellipse cx="${x}" cy="46" rx="9" ry="11" fill="var(--ea-paper)"/><circle cx="${x + mira[0]}" cy="${46 + mira[1]}" r="4.5" fill="currentColor"/>`).join('');
+    const boca = pose === 'celebra'
+      ? '<path d="M50 62h24c0 9-5 15-12 15s-12-6-12-15z" fill="var(--ea-paper)"/>'
+      : `<path d="${pose === 'piensa' ? 'M54 69h14' : 'M52 65q10 9 21-1'}" stroke="var(--ea-paper)" stroke-width="4.5" stroke-linecap="round" fill="none"/>`;
+    const extra = pose === 'lee'
+      ? '<path d="M24 72l36 10 36-10v24l-36 10-36-10z" fill="#ffd84d" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M60 82v24" stroke="#0b1f4d" stroke-width="3"/>'
+      : pose === 'piensa' ? '<path d="M103 12c2-9 16-8 15 1-1 6-7 6-7 12" stroke="#f5b800" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="111" cy="35" r="3.5" fill="#f5b800"/>'
+      : pose === 'celebra' ? '<path d="M4 46l9 4M116 46l-9 4M60 2v8M31 5l4 8M89 5l-4 8" stroke="#f5b800" stroke-width="5" stroke-linecap="round"/>' : '';
+    return `<svg class="ea-bolita ea-${marca ? 'marca-logo' : pose}" viewBox="${marca ? '14 8 92 100' : '0 0 122 112'}" aria-hidden="true" focusable="false"><g ${t}>${piernas}${brazos}</g><circle cx="60" cy="52" r="40" fill="currentColor"/><path d="M29 41l18-18M27 55l12-11M82 82l11-14" stroke="var(--ea-paper)" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>${ojos}${boca}${extra}</svg>`;
+  }
+  window.EA = window.EA || {};
+  window.EA.mascota = mascota;
+  document.querySelectorAll('[data-mascota]').forEach((el) => { el.innerHTML = mascota(el.dataset.mascota); });
+
   const header = document.getElementById('ea-header');
   if (header) {
     header.innerHTML = `
@@ -19,7 +48,7 @@
         <nav class="pointer-events-auto w-full max-w-5xl h-14 md:h-16 bg-white dark:bg-neutral-900 border border-black/10 dark:border-white/10 rounded-full flex items-center justify-between px-4 md:px-6 shadow-[0_10px_30px_rgb(11,31,77,0.10)]" aria-label="Principal">
           <div class="flex items-center gap-8">
             <a class="flex items-center gap-2" href="index.html">
-              <span class="bg-black dark:bg-white text-white dark:text-black w-8 h-8 rounded-full grid place-items-center font-bold text-sm">EA</span>
+              ${mascota('marca')}
               <span class="font-bold tracking-tight">EstudiandoAndo</span>
             </a>
             <div class="hidden md:flex items-center gap-1 text-sm font-medium">

@@ -163,7 +163,7 @@
     const previo = hilo.scrollTop;
     const bienvenida = c.id === 'reglas'
       ? `<div class="bienvenida"><h2>Reglas de la comunidad</h2><ol>${REGLAS.map((r) => '<li>' + esc(r) + '</li>').join('')}</ol></div>`
-      : `<div class="bienvenida"><h2>Te damos la bienvenida a #${esc(c.nombre)}</h2><p class="ea-muted">${esc(c.tema)}</p></div>`;
+      : `<div class="bienvenida">${window.EA.mascota ? '<span class="ea-suelto" style="margin-left:0">' + window.EA.mascota('saluda') + '</span>' : ''}<h2>Te damos la bienvenida a #${esc(c.nombre)}</h2><p class="ea-muted">${esc(c.tema)}</p></div>`;
     hilo.innerHTML = (hayMas ? '<p class="mas"><button type="button" class="ea-btn ea-btn-ghost ea-btn-sm" data-accion="anteriores">Cargar mensajes anteriores</button></p>' : bienvenida) +
       mensajes.map((m, i) => mensajeHtml(m, mensajes[i - 1])).join('');
     hilo.scrollTop = alFinal || abajo ? hilo.scrollHeight : previo;
@@ -479,7 +479,8 @@
   function puerta() {
     app.innerHTML = `
       <div class="puerta ea-card">
-        <h1 class="ea-serif text-4xl font-semibold mb-2">Comunidad</h1>
+        <span class="ea-suelto">${window.EA.mascota ? window.EA.mascota('saluda') : ''}</span>
+        <h1 class="ea-serif text-4xl font-semibold text-center mb-2"><span class="ea-marca">Comunidad</span></h1>
         <p class="ea-muted mb-4">Canales por materia y por universidad para resolver dudas y estudiar en compañía. Necesitas una cuenta para entrar.</p>
         <h2 class="font-bold mb-2">Reglas</h2>
         <ol class="list-decimal pl-5 text-sm space-y-1 mb-5">${REGLAS.map((r) => '<li>' + esc(r) + '</li>').join('')}</ol>

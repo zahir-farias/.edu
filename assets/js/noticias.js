@@ -109,7 +109,7 @@
     pestanas();
     const caja = $('lista');
     if (!seguidas.length && pestana !== 'guardadas') {
-      caja.innerHTML = '<p class="ea-card n-vacio">Elige arriba las universidades a las que quieres entrar.</p>';
+      caja.innerHTML = '<div class="ea-card n-vacio">' + (EA.mascota ? '<span class="ea-suelto">' + EA.mascota('lee') + '</span>' : '') + '<p>Elige arriba las universidades a las que quieres entrar.</p></div>';
       return;
     }
     if (estado === 'cargando' && !datos && pestana !== 'guardadas') {

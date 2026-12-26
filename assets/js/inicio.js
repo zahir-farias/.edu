@@ -8,4 +8,10 @@
     `<a class="ea-card px-6 py-4 shrink-0 snap-start font-bold no-underline" href="simulador.html?u=${u.id}"><span class="ea-punto" style="--c:${u.color}" aria-hidden="true"></span>${esc(u.nombre)}</a>`).join('');
   tira.innerHTML = fichas;
   document.getElementById('total-unis').textContent = EA.universidades.length;
+
+  const aviso = document.getElementById('ejemplo-respuesta');
+  document.querySelectorAll('[data-ejemplo]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-ejemplo]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    aviso.textContent = b.dataset.ejemplo === '5' ? '¡Correcto! 3x = 15, así que x = 5.' : 'Casi. Resta 6 a los dos lados y divide entre 3.';
+  }));
 })();

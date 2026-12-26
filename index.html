@@ -16,11 +16,37 @@
 <main class="pt-32 md:pt-40">
   <section class="max-w-5xl mx-auto text-center px-4 mb-16 md:mb-24">
     <p class="ea-chip mb-8">ADMISIÓN 2027</p>
-    <h1 class="ea-serif text-5xl md:text-7xl lg:text-8xl font-semibold leading-[1.05] tracking-tight mb-8">Tu plataforma de estudio<br>para la <span class="text-handwritten italic text-4xl md:text-6xl lg:text-7xl">universidad</span>.</h1>
+    <h1 class="ea-serif text-5xl md:text-7xl lg:text-8xl font-semibold leading-[1.05] tracking-tight mb-8">Tu plataforma de estudio<br>para la <span class="ea-marca text-handwritten italic text-4xl md:text-6xl lg:text-7xl">universidad</span>.</h1>
     <p class="text-lg md:text-xl ea-muted max-w-2xl mx-auto mb-10">Simuladores, guías de estudio, noticias de tus convocatorias y una comunidad para resolver dudas. Todo gratis y en un solo lugar.</p>
     <div class="flex flex-wrap justify-center gap-3">
       <a class="ea-btn" href="aprendizaje.html"><span class="material-symbols-outlined text-[18px]">play_arrow</span>Hacer un simulacro</a>
       <a class="ea-btn ea-btn-ghost" href="biblioteca.html">Ver las guías</a>
+    </div>
+  </section>
+
+  <section class="ea-tablero max-w-5xl mx-auto px-4 mb-20 md:mb-24" aria-label="Tu mesa de estudio">
+    <article class="ea-card ea-nota p-5 md:p-6" style="--giro:-1.2deg">
+      <p class="text-xs font-bold ea-muted mb-2">Pregunta de ejemplo</p>
+      <p class="font-bold text-lg mb-4">Si 3x + 6 = 21, ¿cuánto vale x?</p>
+      <div class="ea-ovalos" role="group" aria-label="Opciones de la pregunta de ejemplo">
+        <button type="button" class="ea-ovalo" data-ejemplo="3" aria-pressed="false"><i></i>3</button>
+        <button type="button" class="ea-ovalo" data-ejemplo="5" aria-pressed="false"><i></i>5</button>
+        <button type="button" class="ea-ovalo" data-ejemplo="7" aria-pressed="false"><i></i>7</button>
+        <button type="button" class="ea-ovalo" data-ejemplo="9" aria-pressed="false"><i></i>9</button>
+      </div>
+      <p id="ejemplo-respuesta" class="text-sm ea-muted mt-3" role="status">Rellena un óvalo, como en el examen.</p>
+    </article>
+    <aside class="ea-nota ea-post" style="--giro:2deg">
+      <p class="ea-manuscrita">El día del examen</p>
+      <ul><li>Duerme bien la noche anterior.</li><li>Lleva tu ficha y tu identificación.</li><li>Llega con tiempo de sobra.</li></ul>
+    </aside>
+    <div class="ea-card ea-nota ea-hoja hidden md:grid" style="--giro:-2deg" aria-hidden="true">
+      <div><span>1</span><b></b><b class="lleno"></b><b></b><b></b></div>
+      <div><span>2</span><b class="lleno"></b><b></b><b></b><b></b></div>
+      <div><span>3</span><b></b><b></b><b></b><b class="lleno"></b></div>
+      <div><span>4</span><b></b><b></b><b class="lleno"></b><b></b></div>
+      <div><span>5</span><b></b><b class="lleno"></b><b></b><b></b></div>
+      <div><span>6</span><b></b><b></b><b></b><b></b></div>
     </div>
   </section>
 
@@ -31,25 +57,25 @@
 
   <section class="max-w-5xl mx-auto px-4 grid gap-5 md:grid-cols-2 mb-20" aria-label="Qué puedes hacer">
     <article class="ea-card p-6 md:p-8 flex flex-col gap-3">
-      <span class="material-symbols-outlined ea-icono" aria-hidden="true">quiz</span>
+      <div class="ea-vineta" aria-hidden="true"><div class="ea-mini"><div><b></b><b class="lleno"></b><b></b><b></b></div><div><b></b><b></b><b></b><b class="lleno"></b></div><div><b class="lleno"></b><b></b><b></b><b></b></div></div><span data-mascota="piensa" class="ea-vineta-bola"></span></div>
       <h3 class="ea-serif text-3xl font-semibold leading-tight">Un examen distinto cada vez</h3>
       <p class="text-sm ea-muted leading-relaxed grow">Cada simulacro arma su propia versión, así que no repites el mismo examen y dos personas no reciben el mismo. Incluye gráficas, mapas y figuras, cronómetro y resultados por sección.</p>
       <a class="ea-btn ea-btn-ghost self-start" href="aprendizaje.html">Ir a los simuladores</a>
     </article>
     <article class="ea-card p-6 md:p-8 flex flex-col gap-3">
-      <span class="material-symbols-outlined ea-icono" aria-hidden="true">local_library</span>
+      <div class="ea-vineta" aria-hidden="true"><i class="ea-lomo" style="--c:#2563eb;--h:4.6rem"></i><i class="ea-lomo" style="--c:#7f1d1d;--h:5.4rem"></i><i class="ea-lomo" style="--c:#c2410c;--h:4rem"></i><i class="ea-lomo" style="--c:#0c4a6e;--h:5rem"></i><span data-mascota="lee" class="ea-vineta-bola"></span></div>
       <h3 class="ea-serif text-3xl font-semibold leading-tight">Tu guía, en línea o en PDF</h3>
       <p class="text-sm ea-muted leading-relaxed grow">Estructura del examen, temario, plan de estudio, teoría por materia y práctica con respuestas. Material propio, hecho para no buscar guía por guía.</p>
       <a class="ea-btn ea-btn-ghost self-start" href="biblioteca.html">Abrir la biblioteca</a>
     </article>
     <article class="ea-card p-6 md:p-8 flex flex-col gap-3">
-      <span class="material-symbols-outlined ea-icono" aria-hidden="true">newspaper</span>
+      <div class="ea-vineta" aria-hidden="true"><div class="ea-recorte"><i class="ea-renglon fuerte"></i><i class="ea-renglon marcado"></i><i class="ea-renglon"></i></div><div class="ea-recorte"><i class="ea-renglon fuerte"></i><i class="ea-renglon"></i><i class="ea-renglon"></i></div></div>
       <h3 class="ea-serif text-3xl font-semibold leading-tight">Noticias de tu universidad</h3>
       <p class="text-sm ea-muted leading-relaxed grow">Elige las instituciones a las que aspiras y ve juntas sus convocatorias, fechas y resultados recientes, con enlace a la fuente.</p>
       <a class="ea-btn ea-btn-ghost self-start" href="noticias.html">Ver noticias</a>
     </article>
     <article class="ea-card p-6 md:p-8 flex flex-col gap-3">
-      <span class="material-symbols-outlined ea-icono" aria-hidden="true">forum</span>
+      <div class="ea-vineta" aria-hidden="true"><div class="ea-globo"><i class="ea-renglon"></i><i class="ea-renglon" style="width:60%"></i></div><div class="ea-globo yo"><i class="ea-renglon"></i><i class="ea-renglon" style="width:75%"></i></div><span data-mascota="saluda" class="ea-vineta-bola"></span></div>
       <h3 class="ea-serif text-3xl font-semibold leading-tight">Estudia en compañía</h3>
       <p class="text-sm ea-muted leading-relaxed grow">Canales por materia y por universidad para preguntar, contestar y darse ánimo, con reglas y moderación.</p>
       <a class="ea-btn ea-btn-ghost self-start" href="comunidad.html">Entrar a la comunidad</a>
@@ -57,7 +83,8 @@
   </section>
 
   <section class="max-w-5xl mx-auto px-4">
-    <div class="rounded-[2.5rem] bg-black dark:bg-neutral-900 text-white text-center px-6 py-14 md:py-20">
+    <div class="ea-sobre-marino rounded-[2.5rem] bg-black dark:bg-neutral-900 text-white text-center px-6 py-14 md:py-20">
+      <div data-mascota="anda"></div>
       <h2 class="ea-serif text-4xl md:text-6xl font-medium leading-tight mb-5">Preparación para todos,<br>siempre <span class="text-handwritten italic text-3xl md:text-5xl">gratuita</span>.</h2>
       <p class="opacity-75 max-w-2xl mx-auto mb-8">Creemos que entrar a la universidad no debería depender de poder pagar un curso. Crea tu perfil para guardar tu avance y saber qué repasar.</p>
       <a class="ea-btn" style="background:#fff;color:#0b1f4d;border-color:#fff" href="cuenta.html#registro">Crear mi cuenta</a>

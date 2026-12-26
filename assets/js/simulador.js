@@ -299,6 +299,7 @@
     app.innerHTML = `
       <div class="max-w-3xl mx-auto px-4">
         <div class="ea-card p-6 mb-4 text-center">
+          <span class="ea-suelto">${EA.mascota ? EA.mascota(r.correctas * 2 >= r.total ? 'celebra' : 'lee') : ''}</span>
           <p class="text-xs font-bold ea-muted uppercase tracking-widest">${st.porTiempo ? 'Se acabó el tiempo' : 'Resultado'} · ${esc(u.sigla)} · versión ${esc(st.exam.code)}</p>
           <p class="ea-serif text-7xl font-semibold my-2" style="color:${color(pct)}">${pct}%</p>
           <p class="font-bold">${r.correctas} aciertos de ${r.total}</p>
