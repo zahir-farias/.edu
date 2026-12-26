@@ -352,7 +352,7 @@
       avisarInsignias();
     } catch (e) {
       const el = document.getElementById('guardado');
-      if (el) el.textContent = 'El intento quedó en este dispositivo, pero no se pudo subir a tu cuenta: ' + e.message;
+      if (el) el.textContent = 'El intento quedó en este dispositivo y se subirá a tu cuenta cuando haya conexión. (' + e.message + ')';
     }
   }
 

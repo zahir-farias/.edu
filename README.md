@@ -77,3 +77,9 @@ Después de cambiar preguntas o teoría, vuelve a generar los PDF (requiere Play
 ```bash
 node tools/generar_libros.js
 ```
+
+## App instalable
+
+El sitio se puede instalar en el teléfono o la computadora (`manifest.webmanifest`) y abre sin conexión: `sw.js` guarda las páginas, los scripts y las letras. Con internet siempre se pide primero la versión nueva.
+
+Después de agregar, quitar o cambiar archivos del sitio, ejecuta `node tools/generar_sw.js` para actualizar la copia sin conexión (`--comprobar` avisa si quedó atrasada).

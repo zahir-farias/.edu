@@ -160,18 +160,40 @@
 
   async function leerPerfil(authUser) {
     if (!authUser) { usuario = null; return; }
-    const { data } = await cliente.from('perfiles').select(CAMPOS_PERFIL).eq('id', authUser.id).maybeSingle();
+    const { data, error } = await cliente.from('perfiles').select(CAMPOS_PERFIL).eq('id', authUser.id).maybeSingle();
     const meta = authUser.user_metadata || {};
-    usuario = publico(Object.assign({ id: authUser.id, email: authUser.email, nombre: meta.nombre || 'Alumno' }, data || {}));
+    // Sin conexión se usa el último perfil que se leyó en este dispositivo.
+    const copia = error ? store.get('ea_perfil', null) : null;
+    usuario = publico(Object.assign({ id: authUser.id, email: authUser.email, nombre: meta.nombre || 'Alumno' }, data || (copia && copia.id === authUser.id ? copia : {})));
+    if (data) store.set('ea_perfil', usuario);
+  }
+
+  /* La sesión y el último perfil leídos en este dispositivo, para abrir cuando no hay conexión. */
+  function sesionGuardada() {
+    const ref = new URL(cfg.supabaseUrl).hostname.split('.')[0];
+    const guardada = store.get('sb-' + ref + '-auth-token', null);
+    const copia = store.get('ea_perfil', null);
+    return guardada && guardada.user && copia && copia.id === guardada.user.id ? publico(copia) : null;
   }
 
   const remoto = {
     async iniciar() {
       await cargar(base + 'vendor/supabase.js');
       cliente = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-      const { data } = await cliente.auth.getSession();
-      await leerPerfil(data.session && data.session.user);
+      const abrir = cliente.auth.getSession().then(async ({ data, error }) => {
+        await leerPerfil(data.session && data.session.user);
+        // Sin conexión no se puede renovar una sesión vencida, pero sigue siendo la misma cuenta.
+        if (!usuario && (!navigator.onLine || (error && error.name === 'AuthRetryableFetchError'))) usuario = sesionGuardada();
+      });
+      // Con mala señal no se espera más de 5 segundos: se abre con lo guardado y se corrige al llegar la respuesta.
+      const copia = sesionGuardada();
+      const tarde = copia && await Promise.race([abrir.then(() => false), new Promise((ok) => setTimeout(ok, 5000, true))]);
+      if (tarde) {
+        usuario = copia;
+        abrir.then(avisar, (e) => console.warn(e));
+      } else await abrir;
       cliente.auth.onAuthStateChange((evento, sesion) => {
+        if (evento === 'TOKEN_REFRESHED') setTimeout(subirPendientes, 0);
         if (evento === 'SIGNED_OUT') { usuario = null; avisar(); }
         else if (evento === 'SIGNED_IN' && (!usuario || usuario.id !== sesion.user.id)) setTimeout(() => leerPerfil(sesion.user).then(avisar), 0);
       });
@@ -201,7 +223,7 @@
       fallo(error);
       await leerPerfil(data.user);
     },
-    async salir() { await cliente.auth.signOut(); usuario = null; },
+    async salir() { await cliente.auth.signOut(); store.remove('ea_perfil'); usuario = null; },
     async actualizar(patch) {
       const cambios = limpiar(patch);
       const { error } = await cliente.from('perfiles').update(cambios).eq('id', usuario.id);
@@ -213,6 +235,7 @@
       fallo(error);
       store.set('ea_intentos', store.get('ea_intentos', []).filter((x) => x.user !== usuario.id));
       store.remove('ea_notas:' + usuario.id);
+      store.remove('ea_perfil');
       await cliente.auth.signOut({ scope: 'local' });
       usuario = null;
     },
@@ -233,6 +256,7 @@
         id: i.id, user_id: usuario.id, universidad: i.u, variante: i.v, modo: i.modo, version: i.code, semilla: i.seed,
         total: i.total, correctas: i.correctas, contestadas: i.contestadas, duracion: i.duracion, secciones: i.secciones, detalle: i.detalle
       });
+      if (error && error.code === '23505') return; // ya estaba en la base
       fallo(error);
     },
     async intentos() {
@@ -252,7 +276,7 @@
       listo = impl.iniciar().catch((e) => {
         console.warn('Base de datos no disponible:', e);
         db.error = e.message;
-      }).then(() => { avisar(); return usuario; });
+      }).then(() => { avisar(); subirPendientes(); return usuario; });
     }
     return listo;
   };
@@ -280,15 +304,50 @@
     // Si no cabe, se descarta el detalle de los intentos más antiguos.
     let recorte = lista.slice(0, 60);
     while (!store.set('ea_intentos', recorte) && recorte.length > 1) recorte = recorte.slice(0, Math.ceil(recorte.length / 2));
-    if (usuario && nube && cliente) await impl.guardar(i);
+    if (usuario && nube) {
+      try {
+        if (!cliente) throw new Error('Sin conexión con la base de datos.');
+        await impl.guardar(i);
+      } catch (e) {
+        marcar(i.id, true); // se sube cuando vuelva la conexión
+        throw e;
+      }
+    }
     return i;
   };
+
+  const marcar = (id, pendiente) => store.set('ea_intentos', store.get('ea_intentos', []).map((x) => (x.id === id ? Object.assign({}, x, { pendiente }) : x)));
+
+  let subiendo = false;
+  async function subirPendientes() {
+    if (subiendo || !(nube && cliente && usuario) || !navigator.onLine) return;
+    subiendo = true;
+    // Sin una sesión renovada la base rechazaría el envío: se intenta cuando la haya.
+    const { data } = await cliente.auth.getSession();
+    if (!data.session) { subiendo = false; return; }
+    for (const i of store.get('ea_intentos', []).filter((x) => x.pendiente && x.user === usuario.id)) {
+      try {
+        await impl.guardar(i);
+        marcar(i.id, false);
+      } catch (e) {
+        console.warn('Simulacro pendiente de subir:', e);
+      }
+    }
+    subiendo = false;
+  }
+  window.addEventListener('online', subirPendientes);
 
   db.intentos = async () => {
     await db.listo();
     const propios = store.get('ea_intentos', []).filter((i) => i.user === (usuario ? usuario.id : null));
     if (!(usuario && nube && cliente)) return propios;
-    const remotos = await impl.intentos();
+    await subirPendientes();
+    let remotos;
+    try {
+      remotos = await impl.intentos();
+    } catch (e) {
+      return propios; // sin conexión: lo de este dispositivo
+    }
     const ids = new Set(remotos.map((i) => i.id));
     return remotos.concat(propios.filter((i) => !ids.has(i.id))).sort((a, b) => b.ts - a.ts);
   };

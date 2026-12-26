@@ -118,6 +118,7 @@
             <p class="ea-logo mb-3">${logotipo()}</p>
             <p class="ea-muted text-xs leading-relaxed">Proyecto independiente de preparación para el examen de admisión. No está afiliado a ninguna universidad ni a Ceneval. Los reactivos y las guías son material de práctica, no exámenes oficiales; confirma siempre fechas y requisitos en la convocatoria oficial.</p>
             <div class="flex flex-wrap gap-2 mt-4">${redes()}</div>
+            <div class="mt-2" data-instalar hidden></div>
           </div>
           <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold ea-muted content-start">
             ${ENLACES.map(([, href, t]) => `<a class="hover:underline" href="${href}">${t}</a>`).join('')}
@@ -126,6 +127,51 @@
         </div>
       </footer>`;
   }
+
+  // ---------- Instalar como app ----------
+  const instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // En iPhone y iPad no hay botón del navegador: se explica cómo agregarla.
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  function pintaInstalar() {
+    document.querySelectorAll('[data-instalar]').forEach((el) => {
+      el.hidden = instalada || !(window.eaInstalacion || esIOS);
+      if (!el.firstElementChild) el.innerHTML = `<button type="button" class="ea-btn ea-btn-ghost ea-btn-sm" data-accion-instalar><svg ${trazo}><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>Instalar la app</button>`;
+    });
+  }
+  function pasosIOS() {
+    let d = document.getElementById('ea-dialogo-ios');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'ea-dialogo-ios';
+      d.className = 'ea-dialogo-instalar';
+      d.innerHTML = '<h2>Instalar en iPhone o iPad</h2><ol><li>Toca el botón <b>Compartir</b> del navegador (el cuadro con una flecha hacia arriba).</li><li>Elige <b>Agregar a pantalla de inicio</b>.</li><li>Toca <b>Agregar</b>.</li></ol><form method="dialog"><button class="ea-btn ea-btn-sm">Entendido</button></form>';
+      document.body.appendChild(d);
+    }
+    d.showModal();
+  }
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-accion-instalar]')) return;
+    const aviso = window.eaInstalacion;
+    if (!aviso) { pasosIOS(); return; }
+    window.eaInstalacion = null; // el navegador solo deja usarlo una vez
+    aviso.prompt();
+    await aviso.userChoice;
+    pintaInstalar();
+  });
+  document.addEventListener('ea-instalable', pintaInstalar);
+  window.addEventListener('appinstalled', () => { window.eaInstalacion = null; pintaInstalar(); });
+  pintaInstalar();
+
+  // Aviso de que no hay internet.
+  const sinRed = document.createElement('p');
+  sinRed.className = 'ea-sin-red';
+  sinRed.setAttribute('role', 'status');
+  sinRed.textContent = 'Sin conexión: las guías y los simuladores siguen funcionando.';
+  const pintaRed = () => { sinRed.hidden = navigator.onLine; };
+  pintaRed();
+  document.body.appendChild(sinRed);
+  window.addEventListener('online', pintaRed);
+  window.addEventListener('offline', pintaRed);
 
   document.getElementById('ea-tema')?.addEventListener('click', () => {
     const oscuro = !document.documentElement.classList.contains('dark');

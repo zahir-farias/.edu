@@ -644,6 +644,7 @@
     try {
       datos = EA.chatDatos();
       esqueleto();
+      if (!navigator.onLine) throw new Error('Failed to fetch');
       canales = await datos.canales();
       if (!canales.length) throw new Error('No hay canales. Ejecuta supabase/schema.sql.');
       bloqueados = new Set(await datos.bloqueos());
@@ -653,10 +654,20 @@
       await abrir(location.hash.slice(1) || 'general');
     } catch (e) {
       console.warn(e);
-      app.innerHTML = `<div class="puerta ea-card"><p>No se pudo abrir la comunidad: ${esc(e.message)}</p></div>`;
+      // Si falló por la conexión, se puede reintentar.
+      const sinRed = !navigator.onLine || /fetch|network|load failed/i.test(e.message);
+      app.innerHTML = `<div class="puerta ea-card"><p>${sinRed ? 'La comunidad necesita internet. Revisa tu conexión e inténtalo de nuevo.' : 'No se pudo abrir la comunidad: ' + esc(e.message)}</p>${sinRed ? '<button type="button" class="ea-btn ea-btn-sm mt-4" data-reintentar>Reintentar</button>' : ''}</div>`;
+      if (sinRed) {
+        datos?.desconectar();
+        datos = null;
+        usuarioId = undefined;
+        app.querySelector('[data-reintentar]').addEventListener('click', () => iniciar(db.usuario()));
+      }
     }
   }
 
   db.onCambio(iniciar);
+  // Si se abrió sin internet, se reintenta al volver la conexión.
+  window.addEventListener('online', () => { if (!datos) iniciar(db.usuario()); });
   db.listo().then(() => iniciar(db.usuario()));
 })();
